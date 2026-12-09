@@ -18,6 +18,16 @@ local function finiteNumber(value)
     return isnumber(value) and value == value and value ~= math.huge and value ~= -math.huge
 end
 
+local function isList(list, maximum)
+    if not istable(list) or #list > maximum then return false end
+    local count, length = 0, #list
+    for key in pairs(list) do
+        if not isnumber(key) or key < 1 or key > length or key ~= math.floor(key) then return false end
+        count = count + 1
+    end
+    return count == length
+end
+
 local function validEditorColor(color)
     if color == nil then
         return true
@@ -451,6 +461,32 @@ function TS.Validation.ValidateDialogue(doc)
     end
 
     local reachable, queue, head = {}, { doc.start }, 1
+    if istable(doc.settings) and doc.settings.start_rules ~= nil then
+        local path = "settings.start_rules"
+        local startRules = doc.settings.start_rules
+        local conditionLimit = math.Clamp(math.floor(tonumber(TS.Config.max_condition_entries) or 32), 1, 64)
+        if not isList(startRules, TS.Config.max_nodes) then
+            issue(out, "error", path, "Start rules must be a list with at most " .. TS.Config.max_nodes .. " entries")
+        else
+            for index, rule in ipairs(startRules) do
+                local rulePath = path .. "." .. index
+                if not istable(rule) then
+                    issue(out, "error", rulePath, "Invalid start rule")
+                else
+                    if not isstring(rule.node) or not istable(doc.nodes[rule.node]) then
+                        issue(out, "error", rulePath .. ".node", "Start node missing: " .. tostring(rule.node))
+                    else
+                        queue[#queue + 1] = rule.node
+                    end
+                    if not isList(rule.conditions, conditionLimit) or #rule.conditions == 0 then
+                        issue(out, "error", rulePath .. ".conditions", "Start rule requires 1–" .. conditionLimit .. " conditions")
+                    else
+                        checkRefs(out, rulePath .. ".conditions", rule.conditions, TS.Conditions.Get, "condition")
+                    end
+                end
+            end
+        end
+    end
     if istable(doc.settings) and istable(doc.settings.start_random) then
         local maximum = math.Clamp(math.floor(tonumber(TS.Config.max_random_targets) or 64), 1, 256)
         for index = 1, math.min(#doc.settings.start_random, maximum) do

@@ -688,6 +688,13 @@ function PANEL:DeleteSelected(confirmed)
     end
     if self.Doc.settings then
         self.Doc.settings.start_random = starts
+        local rules = self.Doc.settings.start_rules
+        if rules then
+            for index = #rules, 1, -1 do
+                if self.Sel[rules[index].node] then table.remove(rules, index) end
+            end
+            if #rules == 0 then self.Doc.settings.start_rules = nil end
+        end
     end
     self:Select(nil, nil, false)
     self.OnGraphChanged()

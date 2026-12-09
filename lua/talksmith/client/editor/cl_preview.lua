@@ -26,13 +26,7 @@ function TS.Editor.Preview(doc)
         TS.Runtime.Notify(TS.L("fix_errors"), NOTIFY_ERROR, 4)
         return
     end
-    local starts = {}
-    for _, candidate in ipairs(doc.settings.start_random or {}) do
-        if isstring(candidate) and doc.nodes[candidate] then
-            starts[#starts + 1] = candidate
-        end
-    end
-    local id = #starts > 0 and starts[math.random(#starts)] or doc.start
+    local id
     local function show()
         local node = doc.nodes[id]
         if not node then
@@ -86,6 +80,25 @@ function TS.Editor.Preview(doc)
             end,
         })
     end
-    show()
-    TS.Runtime.Notify(TS.L("preview_hint"), NOTIFY_HINT, 4)
+    local function start(nodeID)
+        id = nodeID or TS.Dialogues.PickFallbackStart(doc)
+        show()
+        TS.Runtime.Notify(TS.L("preview_hint"), NOTIFY_HINT, 4)
+    end
+
+    local rules = doc.settings.start_rules or {}
+    if #rules == 0 then
+        start()
+        return
+    end
+
+    local menu = TS.Editor.CreateMenu(280)
+    TS.Editor.AddMenuOption(menu, TS.L("preview_fallback_start"), function() start() end)
+    for index, rule in ipairs(rules) do
+        local nodeID = rule.node
+        local name = TS.Editor.NodeDisplayName(doc.nodes[nodeID], nodeID)
+        name = TS.Utils.ClampString(string.gsub(name, "%s+", " "), 48)
+        TS.Editor.AddMenuOption(menu, TS.L("start_rule_choice", index, name), function() start(nodeID) end)
+    end
+    menu:Open()
 end

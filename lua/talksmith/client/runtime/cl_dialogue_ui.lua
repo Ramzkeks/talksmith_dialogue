@@ -302,6 +302,30 @@ local function updateScrollChildren(f)
     end
 end
 
+local function finishReveal(f)
+    if not IsValid(f) or f.revealDone then
+        return
+    end
+    f.revealDone = true
+    f.revealPos = f.revealLength or 0
+    refreshRevealLines(f)
+    local delay = TS.Config.dialogue_post_delay or 0.2
+    if f.data.autoAdvance then delay = math.max(delay, 0.6) end
+    f.postDelayUntil = RealTime() + delay
+    setDialogueState(f, STATE.ACTOR_POST_DELAY)
+end
+
+local function revealOnClick(f, code)
+    if code ~= MOUSE_LEFT or f.dialogueState ~= STATE.ACTOR_TYPING then return end
+    local layout = f.layout
+    local x, y = f:CursorPos()
+    if x >= layout.boxX and x < layout.boxX + layout.boxW
+        and y >= layout.boxY and y < layout.boxY + layout.actorBoxH
+    then
+        finishReveal(f)
+    end
+end
+
 local function buildContent(f, data)
     f:Clear()
     local T = TS.Runtime.GetTheme(data.theme)
@@ -424,6 +448,9 @@ local function buildContent(f, data)
     f.scrollViewport:SetSize(sw, f.layout.viewportBottom - f.layout.viewportTop)
     f.scrollViewport:SetMouseInputEnabled(true)
     f.scrollViewport.Paint = function() end
+    f.scrollViewport.OnMousePressed = function(_, code)
+        revealOnClick(f, code)
+    end
 
     local optionY = optsY
     for i = 1, n do
@@ -552,19 +579,6 @@ local function buildContent(f, data)
     updateScrollChildren(f)
 end
 
-local function finishReveal(f)
-    if not IsValid(f) or f.revealDone then
-        return
-    end
-    f.revealDone = true
-    f.revealPos = f.revealLength or 0
-    refreshRevealLines(f)
-    local delay = TS.Config.dialogue_post_delay or 0.2
-    if f.data.autoAdvance then delay = math.max(delay, 0.6) end
-    f.postDelayUntil = RealTime() + delay
-    setDialogueState(f, STATE.ACTOR_POST_DELAY)
-end
-
 local function advanceAfterLine(f)
     if RealTime() < (f.audioWaitUntil or 0)
         or IsValid(f.audioChannel) and f.audioChannel:GetState() ~= GMOD_CHANNEL_STOPPED
@@ -616,6 +630,7 @@ function TS.Runtime.Show(data)
         frame:AlphaTo(255, 0.2)
         frame.keyState = {}
         frame.cameraInitialized = false
+        frame.OnMousePressed = revealOnClick
         frame.Paint = function(s, pw, ph)
             local L = s.layout
             if not L then
@@ -758,7 +773,6 @@ function TS.Runtime.Show(data)
                 end
                 s.choicesAt = RealTime() + (TS.Config.dialogue_camera_settle or 0.2)
             end
-            s.mouseWasDown = input.IsMouseDown(MOUSE_LEFT)
             if TS.Config.number_hotkeys and choicesActive(s) then
                 for i = 1, math.min(6, #(s.data and s.data.options or {})) do
                     local down = input.IsKeyDown(KEY_1 + i - 1)
@@ -780,7 +794,6 @@ function TS.Runtime.Show(data)
 
     frame.data = data
     frame.preview = tobool(data.previewChoose)
-    frame.mouseWasDown = input.IsMouseDown(MOUSE_LEFT)
     if not frame.dialogueState then
         setDialogueState(frame, STATE.START)
     end

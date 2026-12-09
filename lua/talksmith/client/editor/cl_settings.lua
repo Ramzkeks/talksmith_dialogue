@@ -469,13 +469,16 @@ function TS.Editor.OpenDialogueSettings(doc, cb)
     cb = cb or {}
 
     local snapped = false
-    local function touch()
+    local function snapshot()
         if not snapped then
             snapped = true
             if cb.Snapshot then
                 cb.Snapshot()
             end
         end
+    end
+    local function touch()
+        snapshot()
         if cb.Changed then
             cb.Changed()
         end
@@ -550,6 +553,7 @@ function TS.Editor.OpenDialogueSettings(doc, cb)
     rightCol.Paint = function() end
 
     local activeTab = "identity"
+    local expandedStartRule
     local rebuild
 
     local tabDefs = {
@@ -900,6 +904,104 @@ function TS.Editor.OpenDialogueSettings(doc, cb)
         buildBodygroups()
     end
 
+    local function buildStartRules(nodeIDs)
+        local rules = s.start_rules or {}
+        label(TS.L("start_rules"))
+        hint(TS.L("start_rules_hint"))
+
+        for index, rule in ipairs(rules) do
+            local open = rule == expandedStartRule
+            local title = clipText(TS.Editor.NodeDisplayName(doc.nodes[rule.node], rule.node), 32)
+            local row = body:Add("DPanel")
+            row:Dock(TOP)
+            row:DockMargin(0, 4, 0, 4)
+            row:SetTall(28)
+            row.Paint = function() end
+
+            local function button(icon, tooltip, onClick, disabled)
+                local b = row:Add("DButton")
+                b:Dock(RIGHT)
+                b:DockMargin(4, 0, 0, 0)
+                b:SetWide(28)
+                TS.Editor.StyleButton(b, { icon = icon, quiet = true })
+                TS.Editor.SetTooltip(b, TS.L(tooltip))
+                b:SetDisabled(disabled or false)
+                b.DoClick = onClick
+            end
+            local function move(offset)
+                snapshot()
+                local target = index + offset
+                rules[index], rules[target] = rules[target], rule
+                touch()
+                rebuild()
+            end
+            button("trash", "delete", function()
+                snapshot()
+                table.remove(rules, index)
+                if #rules == 0 then s.start_rules = nil end
+                if open then expandedStartRule = nil end
+                touch()
+                rebuild()
+            end)
+            button("arrow-down", "move_down", function() move(1) end, index == #rules)
+            button("arrow-up", "move_up", function() move(-1) end, index == 1)
+
+            local toggle = row:Add("DButton")
+            toggle:Dock(FILL)
+            TS.Editor.StyleButton(toggle, {
+                label = TS.L("start_rule_row", index, title, #rule.conditions),
+                icon = open and "caret-down" or "caret-right",
+            })
+            toggle.DoClick = function()
+                expandedStartRule = not open and rule or nil
+                rebuild()
+            end
+
+            if open then
+                label(TS.L("start_rule_target"))
+                local targets = {}
+                for _, id in ipairs(nodeIDs) do
+                    local name, derived = TS.Editor.NodeDisplayName(doc.nodes[id], id)
+                    targets[#targets + 1] = {
+                        label = derived and (clipText(name, 32) .. "  ·  " .. id) or name,
+                        value = id,
+                    }
+                end
+                combo(targets, rule.node, function(id)
+                    snapshot()
+                    rule.node = id
+                    timer.Simple(0, function()
+                        if IsValid(scr) then rebuild() end
+                    end)
+                end)
+                label(TS.L("conditions"))
+                TS.Editor.BuildConditionList(body, rule.conditions, {
+                    Snapshot = snapshot,
+                    Changed = function(rebuildNow)
+                        touch()
+                        if rebuildNow then rebuild() end
+                    end,
+                })
+            end
+        end
+
+        local add = body:Add("DButton")
+        add:Dock(TOP)
+        add:DockMargin(0, 4, 0, 8)
+        add:SetTall(28)
+        TS.Editor.StyleButton(add, { label = TS.L("add_start_rule"), icon = "plus" })
+        add:SetDisabled(#rules >= TS.Config.max_nodes)
+        add.DoClick = function()
+            snapshot()
+            local rule = { node = doc.start, conditions = {} }
+            rules[#rules + 1] = rule
+            s.start_rules = rules
+            expandedStartRule = rule
+            touch()
+            rebuild()
+        end
+    end
+
     local function buildBehavior()
         s.start_random = istable(s.start_random) and s.start_random or {}
         local selectedStarts = {}
@@ -911,6 +1013,7 @@ function TS.Editor.OpenDialogueSettings(doc, cb)
             nodeIDs[#nodeIDs + 1] = id
         end
         table.sort(nodeIDs)
+        buildStartRules(nodeIDs)
         if #nodeIDs >= 2 then
             label(TS.L("random_start"))
             hint(TS.L("random_start_hint"))

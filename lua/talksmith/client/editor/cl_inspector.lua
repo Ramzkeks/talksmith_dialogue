@@ -618,6 +618,11 @@ local function refListBody(parent, addLabel, list, registry, cb, kind)
     end
 end
 
+function TS.Editor.BuildConditionList(parent, list, cb)
+    local conditions = TS.Editor.Catalog and TS.Editor.Catalog.conditions or {}
+    refListBody(parent, TS.L("add_condition"), list, conditions, cb, "condition")
+end
+
 local function disclosure(parent, ui, key, title, addLabel, list, registry, cb, rebuild, subtitle, kind)
     local T = TS.Editor.Theme
     if ui.open[key] == nil then

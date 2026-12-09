@@ -115,7 +115,8 @@ local function meetsConditions(context, entries, resultCache)
             return false
         end
 
-        local result = definition.cache_result and resultCache and resultCache[index]
+        local result
+        if definition.cache_result and resultCache then result = resultCache[index] end
         local succeeded = true
         if result == nil then
             succeeded, result = TS.Utils.SafeCall("condition " .. entry.id, definition.run, context, params)
@@ -130,6 +131,22 @@ local function meetsConditions(context, entries, resultCache)
     end
 
     return true
+end
+
+local function selectStart(session)
+    local document = session.doc
+    local context = {
+        player = session.player,
+        actor = session.actor,
+        session = session,
+        dialogue_id = document.id,
+    }
+    for _, rule in ipairs(document.settings.start_rules or {}) do
+        session.node = rule.node
+        context.node_id = rule.node
+        if meetsConditions(context, rule.conditions) then return end
+    end
+    session.node = TS.Dialogues.PickFallbackStart(document)
 end
 
 local switchDepth = setmetatable({}, { __mode = "k" })
@@ -452,7 +469,7 @@ function TS.Runtime.Start(player, actor, dialogueID)
     end
 
     local now = CurTime()
-    TS.Runtime.Sessions[player] = {
+    local createdSession = {
         player = player,
         actor = actor,
         doc = document,
@@ -464,22 +481,14 @@ function TS.Runtime.Start(player, actor, dialogueID)
         createdAt = now,
         lastActivity = now,
     }
+    TS.Runtime.Sessions[player] = createdSession
     TS.Actors.RefreshBusy(actor)
 
-    local starts = {}
-    local randomStarts = document.settings.start_random or {}
-    local randomLimit = math.Clamp(math.floor(tonumber(TS.Config.max_random_targets) or 64), 1, 256)
-    for index = 1, math.min(#randomStarts, randomLimit) do
-        local id = randomStarts[index]
-        if isstring(id) and document.nodes[id] then
-            starts[#starts + 1] = id
-        end
-    end
-    if #starts > 0 then
-        TS.Runtime.Sessions[player].node = starts[math.random(#starts)]
+    selectStart(createdSession)
+    if TS.Runtime.Sessions[player] ~= createdSession then
+        return TS.Runtime.Sessions[player] ~= nil
     end
 
-    local createdSession = TS.Runtime.Sessions[player]
     hook.Run("Talksmith.DialogueStarted", player, actor, dialogueID)
     local shown = TS.Runtime.Advance(player)
     if TS.Runtime.Sessions[player] ~= createdSession then

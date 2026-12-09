@@ -27,6 +27,19 @@ function TS.Dialogues.DefaultOptionFields()
     return { next_random = {}, gesture = "", conditions = {}, actions = {} }
 end
 
+function TS.Dialogues.PickFallbackStart(document)
+    local starts = {}
+    local randomStarts = document.settings.start_random or {}
+    local limit = math.Clamp(math.floor(tonumber(TS.Config.max_random_targets) or 64), 1, 256)
+    for index = 1, math.min(#randomStarts, limit) do
+        local id = randomStarts[index]
+        if isstring(id) and document.nodes[id] then
+            starts[#starts + 1] = id
+        end
+    end
+    return #starts > 0 and starts[math.random(#starts)] or document.start
+end
+
 local function fillMissing(target, defaults)
     for key, value in pairs(defaults) do
         if target[key] == nil then target[key] = istable(value) and TS.Utils.Copy(value) or value end
