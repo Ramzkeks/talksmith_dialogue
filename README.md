@@ -386,16 +386,6 @@ garrysmod/addons/talksmith/lua/autorun/talksmith_init.lua
 
 Restart the server completely after installation. No additional database or mandatory third-party library is required.
 
-### Build a Workshop package
-
-From the repository root, run the PowerShell build script with the path to `gmad.exe` in your Garry's Mod installation.
-
-```powershell
-.\tools\build-workshop.ps1 -Gmad "C:\Program Files (x86)\Steam\steamapps\common\GarrysMod\bin\gmad.exe"
-```
-
-The script writes `talksmith_dialogue.gma` to the current directory and bundles the addon and font license notices.
-
 ## Permissions and security
 
 Talksmith Dialogue is designed for use on public servers:
