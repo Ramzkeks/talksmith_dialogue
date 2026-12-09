@@ -325,6 +325,7 @@ end
 local function sendNodePayload(player, session, node, context)
     local options = {}
     session.visible = {}
+    session.autoAdvance = #node.options == 0
 
     for _, option in ipairs(node.options) do
         local conditionCache = {}
@@ -334,7 +335,7 @@ local function sendNodePayload(player, session, node, context)
         end
     end
 
-    if #options == 0 then
+    if #options == 0 and not session.autoAdvance then
         TS.Runtime.Stop(player, "no_options")
         return false
     end
@@ -533,6 +534,19 @@ function TS.Runtime.SelectOption(player, token, index)
     then
         return
     end
+
+    -- Index 0 acknowledges a line with no responses. Visible responses are 1-based.
+    if session.autoAdvance then
+        if index ~= 0 then return end
+        session.autoAdvance = false
+        session.token = ""
+        local nextNode = session.doc.nodes[session.node].auto_next
+        if not nextNode then return TS.Runtime.Stop(player, "completed") end
+        session.lastActivity = CurTime()
+        session.node = nextNode
+        return TS.Runtime.Advance(player)
+    end
+    if index == 0 then return end
 
     local visible = session.visible[index]
     local option = visible and visible.option

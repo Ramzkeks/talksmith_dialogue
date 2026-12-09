@@ -66,6 +66,7 @@ local PAGES = {
             head = "Ответы и обычные переходы",
             body = {
                 { t = "Во вкладке «Ответы» добавляйте варианты, меняйте их порядок, дублируйте и удаляйте. Нажмите строку ответа, чтобы открыть его текст, маршрут, жест и логику." },
+                { t = "Удалите все ответы, чтобы добавить автопереход. Выберите цель во вкладке «Ответы» или протяните порт «Автопереход» на холсте. После реплики и озвучки диалог перейдёт к цели либо завершится, если цель не задана." },
                 { t = "У каждого ответа на карточке есть порт. Протяните его ЛКМ к узлу: синий круг и линия означают переход; красный квадрат означает завершение." },
                 { t = "Переход можно задать и списком «Куда ведёт ответ». Выбор «завершить диалог» очищает цель." },
                 { t = "Если отпустить линию на пустом холсте, меню предложит завершить ответ, создать там новый уже связанный узел или отменить действие." },
@@ -157,9 +158,10 @@ local PAGES = {
             head = "Wiremod",
             body = {
                 { t = "Включённая интеграция Wiremod добавляет Actor входы Enabled, Locked, ForceClose и ExternalValue1–8." },
-                { t = "Выходы Actor: Busy, Player, DialogueStarted, NodeChanged, OptionChosen, DialogueEnded и CustomOutput1–8." },
+                { t = "Выходы событий Actor: Busy, Player, DialogueStarted, NodeChanged, OptionChosen и DialogueEnded." },
                 { t = "DialogueStarted и DialogueEnded — однокадровые импульсы; NodeChanged передаёт ID узла, OptionChosen — номер видимого ответа." },
-                { t = "Условия Wiremod сравнивают и проверяют внешние входы. Действия устанавливают/импульсно меняют выход, отправляют строку или передают выбранный ответ." },
+                { t = "Подключите CustomOutput1–8 к числовым входам NORMAL. Например, подключите CustomOutput1 ко входу A гейта и в действии «Установить значение выхода» задайте выход 1 и значение 42. Импульс и номер ответа используют те же порты." },
+                { t = "Действие «Передать строку на выход» использует CustomStringOutput1–8. Например, для выхода 3 подключите CustomStringOutput3 ко входу STRING. После обновления проверьте старые подключения и перенесите строковые провода на новые порты." },
                 { t = "Настройка и публикация Wire-действий защищены отдельным правом. Отключение интеграции убирает Wire-интерфейс с Actor безопасно." },
             },
         },
@@ -332,6 +334,7 @@ local PAGES = {
             head = "Responses and normal transitions",
             body = {
                 { t = 'Use the "Responses" tab to add, reorder, duplicate, and delete choices. Click a response row to edit its text, route, gesture, and logic.' },
+                { t = 'Remove every response to add an automatic transition. Pick a destination in "Responses" or drag the "Automatic transition" port on the canvas. After the line and its audio finish, the dialogue moves to the destination or ends if none is set.' },
                 { t = "Each response has a port on its card. Drag it with LMB to a node: a blue circle and line mean a transition; a red square means the response is final." },
                 { t = 'You can also choose a destination from "Where this response goes". Selecting "end dialogue" clears the target.' },
                 { t = "Drop a connection on empty space to choose between ending it, creating a new connected node there, or cancelling." },
@@ -423,9 +426,10 @@ local PAGES = {
             head = "Wiremod",
             body = {
                 { t = "The enabled Wiremod integration adds Actor inputs Enabled, Locked, ForceClose, and ExternalValue1–8." },
-                { t = "Actor outputs are Busy, Player, DialogueStarted, NodeChanged, OptionChosen, DialogueEnded, and CustomOutput1–8." },
+                { t = "Actor event outputs are Busy, Player, DialogueStarted, NodeChanged, OptionChosen, and DialogueEnded." },
                 { t = "DialogueStarted and DialogueEnded are one-tick pulses; NodeChanged carries the node ID, and OptionChosen carries the visible response number." },
-                { t = "Wiremod conditions compare and test external inputs. Actions set or pulse an output, send a string, or pass the selected response." },
+                { t = 'Connect CustomOutput1–8 to numeric NORMAL inputs. For example, wire CustomOutput1 to gate input A, then set output 1 to 42 with "Set output value". Pulses and response indices use the same ports.' },
+                { t = '"Send string" uses CustomStringOutput1–8. For example, for output 3 connect CustomStringOutput3 to a STRING input. After upgrading, check existing wires and move string connections to the new ports.' },
                 { t = "Configuring and publishing Wire actions has its own privilege. Disabling the integration safely removes the Wire interface from Actors." },
             },
         },

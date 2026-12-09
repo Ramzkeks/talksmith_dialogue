@@ -4,7 +4,7 @@ TS.Editor.NODE_WIDTH = 252
 local HEAD, TEXT, ROW, PAD = 32, 38, 26, 8
 
 function TS.Editor.NodeHeight(node)
-    return HEAD + TEXT + #(node.options or {}) * ROW + PAD
+    return HEAD + TEXT + math.max(1, #(node.options or {})) * ROW + PAD
 end
 function TS.Editor.NodeRect(node)
     local e = node.editor or {}
@@ -152,6 +152,15 @@ function TS.Editor.DrawNode(id, node, sx, sy, zoom, state)
             TEXT_ALIGN_LEFT,
             TEXT_ALIGN_CENTER
         )
+    end
+
+    if #(node.options or {}) == 0 then
+        local py = sy + head + textH + row / 2
+        if showDetails then
+            ntext(TS.L("auto_transition"), fSmall, sx + 8 * zoom, py, T.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+        end
+        local col = state.hotPort == 1 and T.text or (node.auto_next and T.teal or T.red)
+        draw.RoundedBox(3, sx + w - 4, py - 4, 8, 8, col)
     end
 
     for i, o in ipairs(node.options or {}) do

@@ -36,29 +36,41 @@ local function stopDialogueAudio(f)
     if IsValid(f.audioChannel) then
         f.audioChannel:Stop()
     end
+    if f.previewSound then
+        f.previewSound:Stop()
+        f.previewSound = nil
+    end
     f.audioChannel = nil
-    f.audioURL = nil
+    f.audioWaitUntil = nil
 end
 
 local function playDialogueAudio(f, data)
     stopDialogueAudio(f)
     local url = data and data.sound or ""
     if not TS.Utils.IsRemoteAudioAllowed(url) then
+        if data.autoAdvance and url ~= "" and not TS.Utils.IsRemoteAudioURL(url)
+            and (not f.preview or TS.Utils.IsSoundAllowed(url))
+        then
+            f.audioWaitUntil = RealTime() + SoundDuration(url)
+            if f.preview and IsValid(LocalPlayer()) then
+                f.previewSound = CreateSound(LocalPlayer(), url)
+                if f.previewSound then f.previewSound:Play() end
+            end
+        end
         return
     end
 
     local requestToken = f.audioRequestToken
-    f.audioURL = url
+    if data.autoAdvance then f.audioWaitUntil = RealTime() + 10 end
     sound.PlayURL(url, "noplay", function(channel, errorID, errorName)
-        if not IsValid(channel) then
-            if IsValid(f) and f.audioRequestToken == requestToken then
-                TS.Logging.Log(0, "Remote audio failed (" .. tostring(errorID) .. "): " .. tostring(errorName))
-                hook.Run("Talksmith.ClientAudioError", url, errorID, errorName, data)
-            end
+        if not IsValid(f) or f.audioRequestToken ~= requestToken then
+            if IsValid(channel) then channel:Stop() end
             return
         end
-        if not IsValid(f) or f.audioRequestToken ~= requestToken or f.audioURL ~= url then
-            channel:Stop()
+        f.audioWaitUntil = nil
+        if not IsValid(channel) then
+            TS.Logging.Log(0, "Remote audio failed (" .. tostring(errorID) .. "): " .. tostring(errorName))
+            hook.Run("Talksmith.ClientAudioError", url, errorID, errorName, data)
             return
         end
         f.audioChannel = channel
@@ -95,6 +107,17 @@ function TS.Runtime.Close(send)
     leave()
 end
 
+local function sendSelection(data, index)
+    if data.previewChoose then
+        data.previewChoose(index)
+    else
+        net.Start("ts_option_select")
+        net.WriteString(data.token)
+        net.WriteUInt(index, 3)
+        net.SendToServer()
+    end
+end
+
 local function choose(f, data, i)
     if not choicesActive(f) or CurTime() < (f.lockUntil or 0) then
         return
@@ -118,14 +141,7 @@ local function choose(f, data, i)
         TS.Runtime.SetCameraSpeaker("actor")
     end
     hook.Run("Talksmith.ClientOptionSelected", i, data)
-    if data.previewChoose then
-        data.previewChoose(i)
-    else
-        net.Start("ts_option_select")
-        net.WriteString(data.token)
-        net.WriteUInt(i, 3)
-        net.SendToServer()
-    end
+    sendSelection(data, i)
 end
 
 local function forceUTF8(value)
@@ -278,7 +294,7 @@ local function updateScrollChildren(f)
         local screenY = f.exitButton.baseY - offset
         local y = screenY - layout.viewportTop
         f.exitButton:SetPos(layout.leftX, y)
-        local visible = choicesActive(f)
+        local visible = (choicesActive(f) or f.data.autoAdvance and f.dialogueState ~= STATE.ENDING)
             and screenY + f.exitButton:GetTall() > layout.viewportTop
             and screenY < viewportBottom
         f.exitButton:SetVisible(visible)
@@ -301,6 +317,7 @@ local function buildContent(f, data)
     f.postDelayUntil = nil
     f.choicesAt = nil
     f.answerTimeoutAt = nil
+    f.retryAdvanceAt = nil
     f.optionButtons = {}
     f.exitButton = nil
     f.cameraSpeaker = "actor"
@@ -388,12 +405,12 @@ local function buildContent(f, data)
         boxY = boxY,
         boxW = optW + padX * 2,
         boxH = boxH,
-        actorBoxH = math.min(headerH + textH + padY, boxH),
+        actorBoxH = data.autoAdvance and boxH or math.min(headerH + textH + padY, boxH),
         headerH = headerH,
         viewportTop = viewportTop,
         viewportBottom = viewportBottom,
         maxScroll = maxScroll,
-        actorMaxScroll = actorMaxScroll,
+        actorMaxScroll = data.autoAdvance and maxScroll or actorMaxScroll,
         optionsY = optsY,
         optionsH = optionsH,
         optionsPanelY = optsY - math.Round(8 * scale),
@@ -542,8 +559,22 @@ local function finishReveal(f)
     f.revealDone = true
     f.revealPos = f.revealLength or 0
     refreshRevealLines(f)
-    f.postDelayUntil = RealTime() + (TS.Config.dialogue_post_delay or 0.2)
+    local delay = TS.Config.dialogue_post_delay or 0.2
+    if f.data.autoAdvance then delay = math.max(delay, 0.6) end
+    f.postDelayUntil = RealTime() + delay
     setDialogueState(f, STATE.ACTOR_POST_DELAY)
+end
+
+local function advanceAfterLine(f)
+    if RealTime() < (f.audioWaitUntil or 0)
+        or IsValid(f.audioChannel) and f.audioChannel:GetState() ~= GMOD_CHANNEL_STOPPED
+    then
+        return
+    end
+    stopDialogueAudio(f)
+    f.retryAdvanceAt = not f.preview and RealTime() + 1 or nil
+    setDialogueState(f, STATE.NEXT_NODE)
+    sendSelection(f.data, 0)
 end
 
 local function showChoices(f)
@@ -705,11 +736,18 @@ function TS.Runtime.Show(data)
                     end
                 end
             elseif s.dialogueState == STATE.ACTOR_POST_DELAY and RealTime() >= (s.postDelayUntil or math.huge) then
-                setDialogueState(s, STATE.PLAYER_CAMERA)
-                if not s.preview then
-                    TS.Runtime.SetCameraSpeaker("player")
+                if s.data.autoAdvance then
+                    advanceAfterLine(s)
+                else
+                    setDialogueState(s, STATE.PLAYER_CAMERA)
+                    if not s.preview then
+                        TS.Runtime.SetCameraSpeaker("player")
+                    end
+                    s.choicesAt = RealTime() + (TS.Config.dialogue_camera_settle or 0.2)
                 end
-                s.choicesAt = RealTime() + (TS.Config.dialogue_camera_settle or 0.2)
+            elseif s.retryAdvanceAt and RealTime() >= s.retryAdvanceAt then
+                s.retryAdvanceAt = RealTime() + 1
+                sendSelection(s.data, 0)
             elseif s.dialogueState == STATE.PLAYER_CAMERA and RealTime() >= (s.choicesAt or math.huge) then
                 showChoices(s)
             elseif s.dialogueState == STATE.ANSWER_SELECTED and RealTime() >= (s.answerTimeoutAt or math.huge) then

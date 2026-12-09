@@ -45,6 +45,15 @@ function TS.Editor.Preview(doc)
             local flag = #(o.conditions or {}) > 0 and "  ⚑" or ""
             opts[#opts + 1] = o.text .. flag
         end
+        local function goTo(nextNode)
+            if nextNode and doc.nodes[nextNode] then
+                id = nextNode
+                show()
+            else
+                TS.Runtime.Close(false)
+                TS.Runtime.Notify(TS.L("preview_finished"), NOTIFY_GENERIC, 3)
+            end
+        end
         TS.Runtime.Show({
             token = "preview",
             name = doc.settings.actor_name or "",
@@ -53,7 +62,12 @@ function TS.Editor.Preview(doc)
             sound = node.sound or "",
             theme = doc.settings.theme or "default",
             options = opts,
+            autoAdvance = #opts == 0,
             previewChoose = function(index)
+                if index == 0 and #opts == 0 then
+                    goTo(node.auto_next)
+                    return
+                end
                 local o = node.options[index]
                 if not o then
                     return
@@ -68,14 +82,7 @@ function TS.Editor.Preview(doc)
                         targets[#targets + 1] = target
                     end
                 end
-                local nextNode = #targets > 0 and targets[math.random(#targets)] or o.next
-                if nextNode and doc.nodes[nextNode] then
-                    id = nextNode
-                    show()
-                else
-                    TS.Runtime.Close(false)
-                    TS.Runtime.Notify(TS.L("preview_finished"), NOTIFY_GENERIC, 3)
-                end
+                goTo(#targets > 0 and targets[math.random(#targets)] or o.next)
             end,
         })
     end

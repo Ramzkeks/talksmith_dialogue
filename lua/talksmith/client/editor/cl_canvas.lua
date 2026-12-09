@@ -135,6 +135,9 @@ function PANEL:GraphStats()
     local connectionCount = 0
     for _, node in pairs(nodes) do
         nodeCount = nodeCount + 1
+        if node.auto_next and nodes[node.auto_next] then
+            connectionCount = connectionCount + 1
+        end
         for _, option in ipairs(node.options or {}) do
             for _, target in ipairs(option.next_random or {}) do
                 if nodes[target] then
@@ -162,7 +165,7 @@ function PANEL:HitTest(mx, my, visibleIDs)
     for k = #ids, 1, -1 do
         local id = ids[k]
         local node = self.Doc.nodes[id]
-        for i = 1, #(node.options or {}) do
+        for i = 1, math.max(1, #(node.options or {})) do
             local px, py = TS.Editor.OptionPortPos(node, i)
             local sx, sy = self:ToScreen(px, py)
             if (mx - sx) ^ 2 + (my - sy) ^ 2 <= 81 then
@@ -310,6 +313,13 @@ function PANEL:Paint(w, h)
     end
 
     for id, node in pairs(self.Doc.nodes) do
+        local autoTarget = node.auto_next and self.Doc.nodes[node.auto_next]
+        if autoTarget then
+            local x0, y0 = self:ToScreen(TS.Editor.OptionPortPos(node, 1))
+            local x1, y1 = self:ToScreen(TS.Editor.NodeInputPos(autoTarget))
+            local hot = self.Sel[id] or self.Sel[node.auto_next]
+            bezier(x0, y0, x1, y1, hot and T.teal or Color(T.teal.r, T.teal.g, T.teal.b, 90), w, h)
+        end
         for i, o in ipairs(node.options or {}) do
             for _, targetID in ipairs(o.next_random or {}) do
                 local target = self.Doc.nodes[targetID]
@@ -373,6 +383,17 @@ function PANEL:Paint(w, h)
     drawControlsHint()
 end
 
+local function connectionSource(node, index)
+    if not node then return end
+    if #node.options == 0 then return node, "auto_next" end
+    return node.options[index], "next"
+end
+
+local function updateConnection(source, field, target)
+    source[field] = target
+    if field == "next" then source.next_random = {} end
+end
+
 function PANEL:OnMousePressed(code)
     self:RequestFocus()
     if not self.Doc then
@@ -405,13 +426,12 @@ function PANEL:OnMousePressed(code)
         end
     elseif code == MOUSE_RIGHT then
         if kind == "port" then
-            local o = self.Doc.nodes[id].options[opt]
+            local source, field = connectionSource(self.Doc.nodes[id], opt)
             local m = TS.Editor.CreateMenu(240)
             TS.Editor.AddMenuOption(m, TS.L("break_link") .. " / " .. TS.L("end_here"), function()
-                if o.next ~= nil or #(o.next_random or {}) > 0 then
+                if source[field] ~= nil or #(source.next_random or {}) > 0 then
                     self.Snapshot()
-                    o.next = nil
-                    o.next_random = {}
+                    updateConnection(source, field, nil)
                     self.OnGraphChanged()
                 end
             end, { icon = "link-break", danger = true })
@@ -465,24 +485,22 @@ function PANEL:OnMouseReleased(code)
 
     if mode.type == "connect" then
         local kind, id = self:HitTest(mx, my)
-        local o = self.Doc.nodes[mode.from] and self.Doc.nodes[mode.from].options[mode.opt]
-        if not o then
+        local source, field = connectionSource(self.Doc.nodes[mode.from], mode.opt)
+        if not source then
             return
         end
         if kind == "node" or kind == "port" then
-            if o.next ~= id then
+            if source[field] ~= id or #(source.next_random or {}) > 0 then
                 self.Snapshot()
-                o.next = id
-                o.next_random = {}
+                updateConnection(source, field, id)
                 self.OnGraphChanged()
             end
         else
             local m = TS.Editor.CreateMenu(240)
             TS.Editor.AddMenuOption(m, TS.L("end_here"), function()
-                if o.next ~= nil or #(o.next_random or {}) > 0 then
+                if source[field] ~= nil or #(source.next_random or {}) > 0 then
                     self.Snapshot()
-                    o.next = nil
-                    o.next_random = {}
+                    updateConnection(source, field, nil)
                     self.OnGraphChanged()
                 end
             end, { icon = "stop", danger = true })
@@ -490,8 +508,7 @@ function PANEL:OnMouseReleased(code)
                 local wx, wy = self:ToWorld(mx, my)
                 local nid = self:AddNode(wx, wy, true)
                 if nid then
-                    o.next = nid
-                    o.next_random = {}
+                    updateConnection(source, field, nid)
                     self.OnGraphChanged()
                 end
             end, { icon = "plus", accent = true })
@@ -647,6 +664,9 @@ function PANEL:DeleteSelected(confirmed)
         self.Doc.nodes[id] = nil
     end
     for _, node in pairs(self.Doc.nodes) do
+        if node.auto_next and self.Sel[node.auto_next] then
+            node.auto_next = nil
+        end
         for _, o in ipairs(node.options or {}) do
             if o.next and self.Sel[o.next] then
                 o.next = nil
@@ -720,6 +740,9 @@ function PANEL:Paste(wx, wy)
         copy.editor = copy.editor or {}
         copy.editor.x = snapCoordinate(bx + ((src.editor and src.editor.x or 0) - (minx or 0)))
         copy.editor.y = snapCoordinate(by + ((src.editor and src.editor.y or 0) - (miny or 0)))
+        if copy.auto_next then
+            copy.auto_next = map[copy.auto_next] or (self.Doc.nodes[copy.auto_next] and copy.auto_next or nil)
+        end
         for _, o in ipairs(copy.options or {}) do
             if o.next then
                 o.next = map[o.next] or (self.Doc.nodes[o.next] and o.next or nil)

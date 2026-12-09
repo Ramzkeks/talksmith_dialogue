@@ -14,6 +14,7 @@ net.Receive("ts_dialogue_node", function()
         options = {},
     }
     local n = net.ReadUInt(3)
+    d.autoAdvance = n == 0
     for i = 1, n do
         d.options[i] = net.ReadString()
     end

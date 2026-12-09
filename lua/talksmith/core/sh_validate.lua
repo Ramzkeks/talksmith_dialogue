@@ -383,8 +383,15 @@ function TS.Validation.ValidateDialogue(doc)
             checkRefs(out, base .. ".actions", node.actions, TS.Actions.Get, "action")
 
             local options = istable(node.options) and node.options or {}
-            if not istable(node.options) or #options < 1 or #options > TS.Config.max_options then
-                issue(out, "error", base .. ".options", "Options must contain 1–" .. TS.Config.max_options .. " items")
+            if not istable(node.options) or #options > TS.Config.max_options or (#options == 0 and next(options)) then
+                issue(out, "error", base .. ".options", "Options must be a list with 0–" .. TS.Config.max_options .. " items")
+            end
+            if node.auto_next ~= nil then
+                if #options > 0 then
+                    issue(out, "error", base .. ".auto_next", "Automatic transitions require a node without responses")
+                elseif not isstring(node.auto_next) or not istable(doc.nodes[node.auto_next]) then
+                    issue(out, "error", base .. ".auto_next", "Target node missing: " .. tostring(node.auto_next))
+                end
             end
             for index = 1, math.min(#options, TS.Config.max_options) do
                 local option = options[index]
@@ -457,6 +464,9 @@ function TS.Validation.ValidateDialogue(doc)
         if id and not reachable[id] and istable(node) then
             reachable[id] = true
             local options = istable(node.options) and node.options or {}
+            if #options == 0 and isstring(node.auto_next) then
+                queue[#queue + 1] = node.auto_next
+            end
             for optionIndex = 1, math.min(#options, TS.Config.max_options) do
                 local option = options[optionIndex]
                 if istable(option) then

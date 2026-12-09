@@ -29,7 +29,7 @@
       "editor": {
         "x": 120,
         "y": 300,
-        "note": "Talksmith Dialogue Actor automatically receives 8 ExternalValue inputs and 8 CustomOutput outputs when Wiremod is active."
+        "note": "Wiremod adds 8 ExternalValue inputs, 8 numeric CustomOutput ports, and 8 text CustomStringOutput ports."
       },
       "text": "Connect Wiremod to this Actor and choose an input or output test.",
       "sound": "",
@@ -45,7 +45,7 @@
           "actions": []
         },
         {
-          "text": "Test CustomOutput1–4.",
+          "text": "Test the numeric and text outputs.",
           "next": "output_menu",
           "next_random": [],
           "gesture": "",
@@ -149,7 +149,7 @@
         "y": 580,
         "note": "pass_selected_answer runs as a response action, so it sends the actual index of the selected row."
       },
-      "text": "Connect monitors to CustomOutput1–4 and choose a command.",
+      "text": "Connect numeric inputs to CustomOutput1, 2 and 4, and a STRING input to CustomStringOutput3. Then choose a command.",
       "sound": "",
       "gesture": "",
       "actions": [],
@@ -186,7 +186,7 @@
           ]
         },
         {
-          "text": "Send a string to CustomOutput3.",
+          "text": "Send a string to CustomStringOutput3.",
           "next": "output_done",
           "next_random": [],
           "gesture": "",
@@ -251,7 +251,7 @@
         "x": 1040,
         "y": 650
       },
-      "text": "The Wiremod action was executed. Check the corresponding CustomOutput.",
+      "text": "The Wiremod action was executed. Check the matching output.",
       "sound": "",
       "gesture": "",
       "actions": [],

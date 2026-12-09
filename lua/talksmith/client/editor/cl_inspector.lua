@@ -837,12 +837,28 @@ local function routeSummary(option)
     return TS.L("ends_here"), T.red
 end
 
-local function responseList(parent, node, sel, cb)
+local function responseList(parent, doc, node, sel, cb)
     local T = TS.Editor.Theme
-    sectionTitle(parent, TS.L("responses"), TS.L("node_answers_hint"))
-    node.options = istable(node.options) and node.options or {}
-
     local count = #node.options
+    if count == 0 then
+        sectionTitle(parent, TS.L("auto_transition"), TS.L("auto_transition_hint"))
+        local combo = parent:Add("DComboBox")
+        combo:Dock(TOP)
+        combo:SetTall(32)
+        combo:DockMargin(0, 3, 0, 8)
+        TS.Editor.StyleCombo(combo)
+        combo:AddChoice(TS.L("ends_dialogue"), "", node.auto_next == nil)
+        for _, id in ipairs(sortedKeys(doc.nodes)) do
+            combo:AddChoice(id, id, node.auto_next == id)
+        end
+        combo.OnSelect = function(_, _, _, value)
+            cb.Snapshot()
+            node.auto_next = value ~= "" and value or nil
+            cb.Changed()
+        end
+    else
+        sectionTitle(parent, TS.L("responses"), TS.L("node_answers_hint"))
+    end
     for i, option in ipairs(node.options) do
         local route, routeColor = routeSummary(option)
         local meta = ""
@@ -934,7 +950,7 @@ local function responseList(parent, node, sel, cb)
             end, count >= TS.Config.max_options),
             act("trash", TS.L("delete"), function()
                 table.remove(node.options, i)
-            end, count <= 1, true, TS.L("delete_response_confirm", shortText(option.text, 48))),
+            end, false, true, TS.L("delete_response_confirm", shortText(option.text, 48))),
         }
 
         row.PerformLayout = function(s, w)
@@ -963,6 +979,8 @@ local function responseList(parent, node, sel, cb)
             cb.Snapshot()
             local option = TS.Dialogues.DefaultOptionFields()
             option.text = TS.L("new_response_text")
+            option.next = node.auto_next
+            node.auto_next = nil
             node.options[#node.options + 1] = option
             cb.Changed()
             cb.SelectOpt(#node.options)
@@ -1164,7 +1182,7 @@ function TS.Editor.BuildInspector(parent, doc, sel, cb)
     nodeTabs(parent, sel, rebuild)
 
     if sel.tab == "answers" then
-        responseList(parent, node, sel, cb)
+        responseList(parent, doc, node, sel, cb)
         return
     end
 

@@ -62,9 +62,27 @@ local function externalInput(entity, index)
     return tonumber(entity.TalksmithWireInputs and entity.TalksmithWireInputs[index]) or 0
 end
 
-local function customOutputName(index)
+local function customOutputName(index, text)
     index = math.Clamp(math.floor(tonumber(index) or 0), 1, OUTPUT_COUNT)
-    return "CustomOutput" .. index
+    return (text and "CustomStringOutput" or "CustomOutput") .. index
+end
+
+local function outputPorts()
+    local outputs = {
+        "Busy",
+        "Player [ENTITY]",
+        "DialogueStarted",
+        "NodeChanged [STRING]",
+        "OptionChosen",
+        "DialogueEnded",
+    }
+    for index = 1, OUTPUT_COUNT do
+        outputs[#outputs + 1] = customOutputName(index)
+    end
+    for index = 1, OUTPUT_COUNT do
+        outputs[#outputs + 1] = customOutputName(index, true) .. " [STRING]"
+    end
+    return outputs
 end
 
 local function triggerOutput(entity, name, value, force)
@@ -148,6 +166,18 @@ function TS.Actors.SetupWire(entity)
         return false
     end
     if entity.TalksmithWireReady then
+        local ports = entity.Outputs or {}
+        if not ports[customOutputName(OUTPUT_COUNT, true)] and isfunction(WireLib.AdjustOutputs) then
+            WireLib.AdjustOutputs(entity, outputPorts())
+            for index = 1, OUTPUT_COUNT do
+                local name = customOutputName(index)
+                local value = entity.Outputs[name].Value
+                triggerOutput(entity, name, isnumber(value) and value or 0, true)
+                if isstring(value) then
+                    triggerOutput(entity, customOutputName(index, true), value, true)
+                end
+            end
+        end
         syncConversationOutputs(entity)
         return true
     end
@@ -161,20 +191,8 @@ function TS.Actors.SetupWire(entity)
         inputs[#inputs + 1] = "ExternalValue" .. index
     end
 
-    local outputs = {
-        "Busy",
-        "Player [ENTITY]",
-        "DialogueStarted",
-        "NodeChanged [STRING]",
-        "OptionChosen",
-        "DialogueEnded",
-    }
-    for index = 1, OUTPUT_COUNT do
-        outputs[#outputs + 1] = "CustomOutput" .. index .. " [ANY]"
-    end
-
     WireLib.CreateInputs(entity, inputs)
-    WireLib.CreateOutputs(entity, outputs)
+    WireLib.CreateOutputs(entity, outputPorts())
     entity.TalksmithWireInputs = {}
     entity.TalksmithWirePulses = {}
     entity.TalksmithWireForceClose = false
@@ -310,6 +328,13 @@ hook.Add("Talksmith.IntegrationStatusChanged", "Talksmith.Wiremod.StatusChanged"
     end
 end)
 
+hook.Add("Talksmith.IntegrationsReady", "Talksmith.Wiremod.RefreshPorts", function()
+    if not TS.Integrations.IsAvailable(ID) then return end
+    for _, entity in ipairs(TS.Actors.GetAll()) do
+        if entity.TalksmithWireReady then TS.Actors.SetupWire(entity) end
+    end
+end)
+
 local function numberedOptions(count)
     local out = {}
     for index = 1, count do
@@ -402,7 +427,7 @@ TS.Integrations.RegisterAction(ID, "send_string", {
         text = { type = "string", required = true, max = 512 },
     },
     run = function(context, params)
-        return triggerOutput(context.actor, customOutputName(params.output), params.text, true)
+        return triggerOutput(context.actor, customOutputName(params.output, true), params.text, true)
     end,
 })
 

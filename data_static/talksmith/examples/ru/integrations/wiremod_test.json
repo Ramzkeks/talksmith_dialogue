@@ -26,14 +26,14 @@
   "start": "menu",
   "nodes": {
     "menu": {
-      "editor": { "x": 120, "y": 300, "note": "Talksmith Dialogue Actor автоматически получает 8 ExternalValue-входов и 8 CustomOutput-выходов при активном Wiremod." },
+      "editor": { "x": 120, "y": 300, "note": "Wiremod добавляет 8 входов ExternalValue, 8 числовых выходов CustomOutput и 8 строковых CustomStringOutput." },
       "text": "Подключите Wiremod к этому Actor и выберите проверку входов или выходов.",
       "sound": "",
       "gesture": "",
       "actions": [],
       "options": [
         { "text": "Проверить ExternalValue1.", "next": "input_menu", "next_random": [], "gesture": "", "conditions": [], "actions": [] },
-        { "text": "Проверить CustomOutput1–4.", "next": "output_menu", "next_random": [], "gesture": "", "conditions": [], "actions": [] },
+        { "text": "Проверить числовые и строковые выходы.", "next": "output_menu", "next_random": [], "gesture": "", "conditions": [], "actions": [] },
         { "text": "Завершить тест.", "next_random": [], "gesture": "", "conditions": [], "actions": [] }
       ]
     },
@@ -53,7 +53,7 @@
     },
     "output_menu": {
       "editor": { "x": 560, "y": 580, "note": "pass_selected_answer вызывается в действии ответа, поэтому передаёт фактический индекс выбранной строки." },
-      "text": "Подключите наблюдатели к CustomOutput1–4 и выберите команду.",
+      "text": "Подключите числовые входы к CustomOutput1, 2 и 4, а вход STRING к CustomStringOutput3. Затем выберите команду.",
       "sound": "",
       "gesture": "",
       "actions": [],
@@ -67,7 +67,7 @@
           "actions": [ { "id": "wiremod.pulse_output", "params": { "output": 2 } } ]
         },
         {
-          "text": "Отправить строку в CustomOutput3.", "next": "output_done", "next_random": [], "gesture": "", "conditions": [],
+          "text": "Отправить строку в CustomStringOutput3.", "next": "output_done", "next_random": [], "gesture": "", "conditions": [],
           "actions": [ { "id": "wiremod.send_string", "params": { "output": 3, "text": "Talksmith Dialogue Wiremod test" } } ]
         },
         {
@@ -85,7 +85,7 @@
     },
     "output_done": {
       "editor": { "x": 1040, "y": 650 },
-      "text": "Действие Wiremod выполнено. Проверьте соответствующий CustomOutput.",
+      "text": "Действие Wiremod выполнено. Проверьте соответствующий выход.",
       "sound": "", "gesture": "", "actions": [],
       "options": [ { "text": "Проверить другой выход.", "next": "output_menu", "next_random": [], "gesture": "", "conditions": [], "actions": [] } ]
     }
