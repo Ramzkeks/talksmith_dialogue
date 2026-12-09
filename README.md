@@ -12,7 +12,8 @@ Create lively nonlinear conversations, configure characters, and connect dialogu
 ![Garry's Mod](https://img.shields.io/badge/Garry's%20Mod-Addon-4B69FF?style=flat-square)
 ![Talksmith Dialogue Studio](https://img.shields.io/badge/Visual-Talksmith%20Dialogue%20Studio-35B8C5?style=flat-square)
 ![Languages](https://img.shields.io/badge/Interface-Russian%20%7C%20English-E7A93B?style=flat-square)
-![Version](https://img.shields.io/badge/Version-2.0.0-1F252B?style=flat-square)
+![Version](https://img.shields.io/badge/Version-2.1.0-1F252B?style=flat-square)
+[![MIT License](https://img.shields.io/badge/License-MIT-1F252B?style=flat-square)](LICENSE)
 
 ---
 
@@ -385,6 +386,16 @@ garrysmod/addons/talksmith/lua/autorun/talksmith_init.lua
 
 Restart the server completely after installation. No additional database or mandatory third-party library is required.
 
+### Build a Workshop package
+
+From the repository root, run the PowerShell build script with the path to `gmad.exe` in your Garry's Mod installation.
+
+```powershell
+.\tools\build-workshop.ps1 -Gmad "C:\Program Files (x86)\Steam\steamapps\common\GarrysMod\bin\gmad.exe"
+```
+
+The script writes `talksmith_dialogue.gma` to the current directory and bundles the addon and font license notices.
+
 ## Permissions and security
 
 Talksmith Dialogue is designed for use on public servers:
@@ -500,13 +511,9 @@ Include reproduction steps, a screenshot, console or server log errors, the map 
 
 ## License
 
-Talksmith Dialogue is free source-available software.
+Talksmith Dialogue is open source under the [MIT License](LICENSE). You can use, modify, and redistribute it, including commercially, subject to the license terms.
 
-You may use and modify Talksmith Dialogue on personal, public and commercial Garry’s Mod servers. GitHub forks, pull requests and independent integrations are welcome.
-
-You may not re-upload, redistribute, resell, rebrand or publish the original or modified Talksmith Dialogue addon as a separate product.
-
-See [LICENSE.md](LICENSE.md) for the complete terms.
+The bundled Manrope fonts are licensed separately under the [SIL Open Font License 1.1](licenses/OFL.txt).
 
 ## Developer documentation
 

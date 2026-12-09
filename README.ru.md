@@ -12,7 +12,8 @@
 ![Garry's Mod](https://img.shields.io/badge/Garry's%20Mod-Addon-4B69FF?style=flat-square)
 ![Talksmith Dialogue Studio](https://img.shields.io/badge/Visual-Talksmith%20Dialogue%20Studio-35B8C5?style=flat-square)
 ![Languages](https://img.shields.io/badge/Interface-Russian%20%7C%20English-E7A93B?style=flat-square)
-![Version](https://img.shields.io/badge/Version-2.0.0-1F252B?style=flat-square)
+![Version](https://img.shields.io/badge/Version-2.1.0-1F252B?style=flat-square)
+[![Лицензия MIT](https://img.shields.io/badge/License-MIT-1F252B?style=flat-square)](LICENSE)
 
 ---
 
@@ -385,6 +386,16 @@ garrysmod/addons/talksmith/lua/autorun/talksmith_init.lua
 
 После установки полностью перезапустите сервер. Дополнительная база данных и обязательные сторонние библиотеки не требуются.
 
+### Сборка пакета для Workshop
+
+Из корня репозитория запустите скрипт PowerShell и укажите путь к `gmad.exe` в установленной игре.
+
+```powershell
+.\tools\build-workshop.ps1 -Gmad "C:\Program Files (x86)\Steam\steamapps\common\GarrysMod\bin\gmad.exe"
+```
+
+Скрипт создаёт `talksmith_dialogue.gma` в текущей папке и включает в пакет тексты лицензий аддона и шрифта.
+
 ## Права и безопасность
 
 Talksmith Dialogue рассчитан на работу на публичном сервере:
@@ -501,13 +512,9 @@ data/talksmith/settings.json
 
 ## Лицензия
 
-Talksmith Dialogue — бесплатное программное обеспечение с доступным исходным кодом.
+Talksmith Dialogue распространяется с открытым исходным кодом под [лицензией MIT](LICENSE). Аддон можно использовать, изменять и распространять, в том числе коммерчески, на условиях лицензии.
 
-Вы можете использовать и изменять Talksmith Dialogue на личных, публичных и коммерческих серверах Garry’s Mod. Приветствуются форки на GitHub, pull request’ы и независимые интеграции.
-
-Нельзя повторно загружать, распространять, перепродавать, переименовывать или публиковать оригинальный либо изменённый аддон Talksmith Dialogue как отдельный продукт.
-
-Полные условия приведены в [LICENSE.md](LICENSE.md).
+Шрифты Manrope поставляются по отдельной [лицензии SIL Open Font License 1.1](licenses/OFL.txt).
 
 ## Документация для разработчиков
 
