@@ -330,6 +330,9 @@ function TS.Dialogues.Duplicate(id, newid, author)
     end
     local copy = TS.Utils.Copy(src)
     copy.id = newid
+    if copy.meta.title == id or copy.meta.title == "" then
+        copy.meta.title = newid
+    end
     copy.meta.revision = 0
     copy.meta.created = os.time()
     return TS.Dialogues.Save(copy, author, 0)
@@ -344,6 +347,7 @@ function TS.Dialogues.Rename(id, newid, author)
     if not removed then
         return false, removeError
     end
+    hook.Run("Talksmith.DialogueRenamed", TS.Utils.SafeID(id), TS.Utils.SafeID(newid))
     return true
 end
 

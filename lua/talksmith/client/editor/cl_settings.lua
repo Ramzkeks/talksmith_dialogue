@@ -732,6 +732,13 @@ function TS.Editor.OpenDialogueSettings(doc, cb)
     end
 
     local function buildIdentity()
+        label(TS.L("s_dialogue_title"))
+        local title = entry(doc.meta.title, function(v)
+            snapshot()
+            local value = string.Trim(v)
+            doc.meta.title = value ~= "" and TS.Utils.ClampString(value, 128) or doc.id
+        end)
+        title:SetPlaceholderText(doc.id)
         label(TS.L("s_name"))
         entry(s.actor_name, function(v)
             s.actor_name = v
