@@ -311,6 +311,28 @@ function TS.Validation.ValidateDialogue(doc)
                 end
             end
         end
+        if settings.idle_layers ~= nil then
+            local layers = settings.idle_layers
+            if not istable(layers) or table.Count(layers) ~= #layers then
+                issue(out, "error", "settings.idle_layers", "Invalid idle_layers")
+            elseif #layers > TS.Actors.MaxIdleLayers then
+                issue(out, "error", "settings.idle_layers", "Too many idle layers")
+            else
+                for _, layer in ipairs(layers) do
+                    if
+                        not istable(layer)
+                        or not isstring(layer.sequence)
+                        or layer.sequence == ""
+                        or #layer.sequence > 64
+                        or not finiteNumber(layer.weight)
+                        or layer.weight < 0.05
+                        or layer.weight > 1
+                    then
+                        issue(out, "error", "settings.idle_layers", "Invalid idle layer")
+                    end
+                end
+            end
+        end
         if settings.start_random ~= nil and not istable(settings.start_random) then
             issue(out, "error", "settings.start_random", "Invalid start_random")
         else

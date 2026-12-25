@@ -59,7 +59,7 @@ Dialogues are created in **Talksmith Dialogue Studio** as a visual graph: every 
 | Feature | What it provides |
 | --- | --- |
 | Visual graph | Build large branching conversations without working directly with code |
-| Configurable Actor | Configure name, description, model, scale, skin, bodygroups, and idle animations |
+| Configurable Actor | Configure name, description, model, scale, skin, bodygroups, idle animations, and animation layers |
 | Response conditions | Show different choices based on money, items, job, flags, and other data |
 | Actions | Grant rewards, change player state, open other dialogues, and trigger server events |
 | Randomization | Use randomized starting lines, transitions, and chance checks |
@@ -179,6 +179,7 @@ You can configure:
 - skin and bodygroups;
 - overhead text height;
 - one idle animation or a randomized set;
+- up to four permanent animation layers over the idle pose;
 - interaction distance;
 - the one-player-at-a-time restriction;
 - visibility of the name, description, and `E` interaction hint;
@@ -262,6 +263,7 @@ For example, a dialogue can show:
 
 ```text
 Your balance: {pointshop.points}
+Your money: {nmoney2.money}
 Current weather: {stormfox2.weather}
 Your level: {darkrp_leveling.level}
 Health kits in inventory: {inventory.item_count:item_healthkit}
@@ -302,6 +304,7 @@ When installed, they can provide additional conditions, actions, and variables:
 | Helix | Character, faction, class, flags, money, items, attributes, and character memory |
 | VJ Base | Dialogues on combat NPCs, peaceful staging, coordinate-based spawning, and personal combat results |
 | PointShop 1 | Points, items, equipment, and shop access |
+| nMoney2 | Wallet and bank money: check, give, take, and show in text |
 | Finventory | Items, capacity, and blocked-item rules |
 | GWS Inventory System | Inventory, weapons, and ammunition |
 | Barney Inventory 2.0 | Inventory, weight, and ammunition |
@@ -318,7 +321,7 @@ VJ Base is optional and disabled by default, even when installed. Enable it unde
 
 Basic DarkRP features and Helix support are connected automatically when the server runs that framework. On Helix, a conversation closes when the player switches characters, and character memory lets dialogues give rewards and remember introductions separately for each character. Ultimate Logs can be used separately for Talksmith Dialogue server diagnostics.
 
-The other thirteen optional integrations are disabled by default. Administrators enable only the required integrations under **Settings - Integrations**. Integration status and the available action catalog update in an already open Studio window without reconnecting.
+The other fourteen optional integrations are disabled by default. Administrators enable only the required integrations under **Settings - Integrations**. Integration status and the available action catalog update in an already open Studio window without reconnecting.
 
 <p align="center">
   <img src="https://hm258634.webhm.pro/talksmith/photo10.jpg" alt="Talksmith Dialogue integration settings" width="100%">

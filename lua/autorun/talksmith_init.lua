@@ -61,6 +61,7 @@ local server = {
     "server/sv_conditions.lua",
     "integrations/sv_inventory.lua",
     "integrations/sv_pointshop.lua",
+    "integrations/sv_nmoney2.lua",
     "integrations/sv_gws.lua",
     "integrations/sv_finventory.lua",
     "integrations/sv_barney.lua",

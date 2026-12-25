@@ -277,6 +277,13 @@ end
 
 TS.Localization.ReferenceSemantics = semantics
 
+semantics.ru.conditions["nmoney2.has_money"] = { name = "Достаточно денег", description = "Проверяет, что в кошельке и банке игрока вместе не меньше указанной суммы. Источник: %s." }
+semantics.en.conditions["nmoney2.has_money"] = { name = "Has enough money", description = "Checks that the player's wallet and bank together hold at least the specified amount. Source: %s." }
+semantics.ru.actions["nmoney2.give_money"] = { name = "Выдать деньги", description = "Кладёт сумму в кошелёк игрока, а то, что не поместилось, на счёт в банке. Источник: %s." }
+semantics.en.actions["nmoney2.give_money"] = { name = "Give money", description = "Puts the amount into the player's wallet; what does not fit goes to the bank account. Source: %s." }
+semantics.ru.actions["nmoney2.take_money"] = { name = "Забрать деньги", description = "Списывает сумму из кошелька, а если не хватает, то и со счёта в банке. Если денег мало, ответ отклоняется. Источник: %s." }
+semantics.en.actions["nmoney2.take_money"] = { name = "Take money", description = "Takes the amount from the wallet and, if that is not enough, from the bank account. The response is rejected when the player cannot afford it. Source: %s." }
+
 local function languageID()
     local language = TS.Config and TS.Config.language or "en"
     return semantics[language] and language or "en"

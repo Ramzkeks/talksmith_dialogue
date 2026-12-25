@@ -67,7 +67,10 @@ function TS.Actors.ApplyDialogueAppearance(actor, settings)
     end
 
     if not actor.ModelOverride and TS.Utils.IsModelAllowed(settings.actor_model) then
-        actor:SetModel(settings.actor_model)
+        if string.lower(actor:GetModel() or "") ~= string.lower(settings.actor_model) then
+            if actor.ClearLayers then actor:ClearLayers() end
+            actor:SetModel(settings.actor_model)
+        end
     end
     if actor.ApplyIdleSettings then
         actor:ApplyIdleSettings(settings)

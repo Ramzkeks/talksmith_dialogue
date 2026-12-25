@@ -14,6 +14,7 @@ function ENT:SetupDataTables()
     self:NetworkVar("String", 2, "DialogueID")
     self:NetworkVar("String", 3, "Theme")
     self:NetworkVar("Float", 0, "NameOffset")
+    self:NetworkVar("Int", 0, "LayerCount")
     self:NetworkVar("Bool", 0, "UseLimit")
     self:NetworkVar("Bool", 1, "Busy")
 end

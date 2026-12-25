@@ -264,6 +264,36 @@ function TS.Actors.GetTheme(e)
     return (isstring(t) and t ~= "") and t or "default"
 end
 
+TS.Actors.MaxIdleLayers = 4
+
+local STUDIO_DELTA = 0x0004
+local STUDIO_HIDDEN = 0x0400
+local GESTURE_PREFIXES = { "gesture_", "g_", "hg_", "bg_" }
+
+function TS.Actors.IsLayerSequence(entity, sequence)
+    local info = entity:GetSequenceInfo(sequence)
+    local flags = info and tonumber(info.flags) or 0
+    if bit.band(flags, STUDIO_DELTA) ~= 0 then return true end
+    if bit.band(flags, STUDIO_HIDDEN) ~= 0 then return false end
+    if string.find(entity:GetSequenceActivityName(sequence) or "", "GESTURE", 1, true) then return true end
+    local name = string.lower(entity:GetSequenceName(sequence) or "")
+    for _, prefix in ipairs(GESTURE_PREFIXES) do
+        if string.StartWith(name, prefix) then return true end
+    end
+    return false
+end
+
+if CLIENT then
+    function TS.Actors.RelaxFace(entity)
+        entity:SetFlexScale(1)
+        for id = 0, (entity:GetFlexNum() or 0) - 1 do
+            local low, high = entity:GetFlexBounds(id)
+            low, high = tonumber(low) or 0, tonumber(high) or 1
+            entity:SetFlexWeight(id, low < 0 and high > low and -low / (high - low) or 0)
+        end
+    end
+end
+
 if SERVER then
     function TS.Actors.SetData(e, name, subtitle, dialogue)
         if not TS.Actors.IsActor(e) then return end

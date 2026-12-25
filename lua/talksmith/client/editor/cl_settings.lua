@@ -91,6 +91,7 @@ function TS.Editor.BuildModelPreview(parent)
         self:SetModel(model)
         local ent = self.Entity
         if IsValid(ent) then
+            TS.Actors.RelaxFace(ent)
             ent:SetModelScale(self.scale or 1, 0)
             ent:SetSkin(math.Clamp(self.previewSkin or 0, 0, math.max(ent:SkinCount() - 1, 0)))
             for id, value in pairs(self.previewBodygroups or {}) do
@@ -332,6 +333,9 @@ local function pickerModal(cfg)
                         surface.SetDrawColor(active and T.blue or T.lineSoft)
                         surface.DrawOutlinedRect(0, 0, w, h, 1)
                         draw.SimpleText(item, "Talksmith_E_Small", 8, h / 2, T.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+                        if cfg.tags and cfg.tags[item] then
+                            draw.SimpleText(cfg.tags[item], "Talksmith_E_Tiny", w - 8, h / 2, T.dim, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+                        end
                     end
                     row.DoClick = function()
                         selected = item
@@ -367,9 +371,9 @@ local function pickerModal(cfg)
 end
 
 local function modelSequences(model)
-    local names = {}
+    local names, tags = {}, {}
     if not isstring(model) or model == "" then
-        return names
+        return names, tags
     end
     local ent = ClientsideModel(model, RENDERGROUP_OTHER)
     if IsValid(ent) then
@@ -377,12 +381,15 @@ local function modelSequences(model)
             local n = ent:GetSequenceName(i)
             if isstring(n) and n ~= "" and n ~= "unknown" then
                 names[#names + 1] = n
+                if TS.Actors.IsLayerSequence(ent, i) then
+                    tags[n] = TS.L("anim_layer_tag")
+                end
             end
         end
         ent:Remove()
     end
     table.sort(names)
-    return names
+    return names, tags
 end
 
 local modelListCache
@@ -443,10 +450,12 @@ function TS.Editor.OpenModelPicker(opts)
 end
 
 function TS.Editor.OpenAnimationBrowser(opts)
+    local items, tags = modelSequences(opts.model)
     return pickerModal({
         title = TS.L("anim_picker_title"),
         previewModel = opts.model,
-        items = modelSequences(opts.model),
+        items = items,
+        tags = tags,
         current = opts.current or "",
         placeholder = TS.L("anim_search"),
         allowClear = true,
@@ -898,6 +907,76 @@ function TS.Editor.OpenDialogueSettings(doc, cb)
                 end,
             })
         end
+
+        label(TS.L("idle_layers"))
+        local layers = istable(s.idle_layers) and s.idle_layers or {}
+        for i, layer in ipairs(layers) do
+            local row = body:Add("DPanel")
+            row:Dock(TOP)
+            row:SetTall(52)
+            row:DockMargin(0, 0, 0, 3)
+            row:DockPadding(8, 24, 8, 0)
+            row.Paint = function(_, w, h)
+                draw.RoundedBox(3, 0, 0, w, h, T.field)
+                surface.SetDrawColor(T.lineSoft)
+                surface.DrawOutlinedRect(0, 0, w, h, 1)
+                draw.SimpleText(tostring(layer.sequence), "Talksmith_E_Small", 8, 12, T.text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+            end
+            local weight = TS.Editor.Slider(row, {
+                min = 0.05,
+                max = 1,
+                decimals = 2,
+                value = tonumber(layer.weight) or 1,
+                onChange = function(v)
+                    layer.weight = v
+                    touch()
+                end,
+            })
+            weight:Dock(TOP)
+            local rem = row:Add("DButton")
+            rem:SetSize(24, 24)
+            TS.Editor.StyleButton(rem, { label = "✕", danger = true })
+            row.PerformLayout = function(_, w)
+                rem:SetPos(w - 24, 0)
+            end
+            rem.DoClick = function()
+                table.remove(layers, i)
+                if #layers == 0 then s.idle_layers = nil end
+                touch()
+                timer.Simple(0, function()
+                    if IsValid(scr) then
+                        rebuild()
+                    end
+                end)
+            end
+        end
+        if #layers < TS.Actors.MaxIdleLayers then
+            local addLayer = body:Add("DButton")
+            addLayer:Dock(TOP)
+            addLayer:SetTall(24)
+            addLayer:DockMargin(0, 0, 0, 6)
+            TS.Editor.StyleButton(addLayer, { label = TS.L("add"), icon = "plus" })
+            addLayer.DoClick = function()
+                TS.Editor.OpenAnimationBrowser({
+                    model = s.actor_model,
+                    current = "",
+                    onSelect = function(v)
+                        if v == "" or #layers >= TS.Actors.MaxIdleLayers then
+                            return
+                        end
+                        layers[#layers + 1] = { sequence = v, weight = 1 }
+                        s.idle_layers = layers
+                        touch()
+                        timer.Simple(0, function()
+                            if IsValid(scr) then
+                                rebuild()
+                            end
+                        end)
+                    end,
+                })
+            end
+        end
+        hint(TS.L("idle_layers_hint", TS.Actors.MaxIdleLayers))
 
         label(TS.L("s_theme"))
         local themeChoices = {}
