@@ -538,7 +538,7 @@ local function refEditor(parent, list, idx, registry, cb, kind)
             TS.Editor.StyleEntry(e)
             e:SetUpdateOnType(true)
             e:SetValue(displayValue(entry.params[key]))
-            local ph = TS.Localization.ReferenceHint(key)
+            local ph = TS.Localization.ReferenceHint(key, def.integration)
             if ph then
                 e:SetPlaceholderText(ph)
             end

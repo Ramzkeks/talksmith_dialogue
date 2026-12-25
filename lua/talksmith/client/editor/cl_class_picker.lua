@@ -32,11 +32,22 @@ function TS.Editor.ClassPickerItems(kind, params)
     return items
 end
 
+local pickerTitles = {
+    npc = "class_picker_npcs",
+    vj_npc = "class_picker_npcs",
+    helix_item = "class_picker_helix_item",
+    helix_faction = "class_picker_helix_faction",
+    helix_class = "class_picker_helix_class",
+    helix_attribute = "class_picker_helix_attribute",
+}
+
 function TS.Editor.OpenClassPicker(kind, params, current, onSelect)
     return TS.Editor.OpenReferencePicker({
-        title = TS.L((kind == "npc" or kind == "vj_npc") and "class_picker_npcs" or "class_picker_weapons"),
+        title = TS.L(pickerTitles[kind] or "class_picker_weapons"),
         placeholder = TS.L("class_picker_search"),
-        emptyText = TS.L(kind == "vj_weapon" and "class_picker_no_npc_weapons" or "class_picker_empty"),
+        emptyText = TS.L(kind == "vj_weapon" and "class_picker_no_npc_weapons"
+            or string.StartWith(kind, "helix_") and "class_picker_helix_empty"
+            or "class_picker_empty"),
         current = current,
         items = TS.Editor.ClassPickerItems(kind, params),
         copyable = true,

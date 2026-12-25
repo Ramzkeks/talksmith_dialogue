@@ -299,6 +299,7 @@ When installed, they can provide additional conditions, actions, and variables:
 
 | Integration | What it adds |
 | --- | --- |
+| Helix | Character, faction, class, flags, money, items, attributes, and character memory |
 | VJ Base | Dialogues on combat NPCs, peaceful staging, coordinate-based spawning, and personal combat results |
 | PointShop 1 | Points, items, equipment, and shop access |
 | Finventory | Items, capacity, and blocked-item rules |
@@ -315,9 +316,9 @@ When installed, they can provide additional conditions, actions, and variables:
 
 VJ Base is optional and disabled by default, even when installed. Enable it under **Settings → Integrations**. Bind a dialogue to an existing supported ground VJ NPC, or spawn a peaceful personal target at explicit map coordinates through a dialogue action. Existing Actor quests and their automatic placement keep their original format. See the [VJ Base guide](https://ramzkeks.github.io/talksmith-docs/integrations/vj-base) for setup, combat ownership, and shared-world limitations.
 
-Basic DarkRP features are connected automatically when DarkRP is installed. Ultimate Logs can be used separately for Talksmith Dialogue server diagnostics.
+Basic DarkRP features and Helix support are connected automatically when the server runs that framework. On Helix, a conversation closes when the player switches characters, and character memory lets dialogues give rewards and remember introductions separately for each character. Ultimate Logs can be used separately for Talksmith Dialogue server diagnostics.
 
-All thirteen optional integrations are disabled by default. Administrators enable only the required integrations under **Settings - Integrations**. Integration status and the available action catalog update in an already open Studio window without reconnecting.
+The other thirteen optional integrations are disabled by default. Administrators enable only the required integrations under **Settings - Integrations**. Integration status and the available action catalog update in an already open Studio window without reconnecting.
 
 <p align="center">
   <img src="https://hm258634.webhm.pro/talksmith/photo10.jpg" alt="Talksmith Dialogue integration settings" width="100%">
@@ -471,9 +472,9 @@ Import always opens the document as an unpublished draft. Talksmith Dialogue val
 
 No. Normal dialogues, branches, conditions, actions, Actors, and themes are configured entirely through Talksmith Dialogue Studio.
 
-### Is DarkRP required?
+### Is DarkRP or Helix required?
 
-No. Talksmith Dialogue works as a standalone addon. Additional conditions and actions become available when DarkRP is installed.
+No. Talksmith Dialogue works as a standalone addon. Additional conditions and actions become available on DarkRP and Helix.
 
 ### Can I test a dialogue without granting real rewards?
 

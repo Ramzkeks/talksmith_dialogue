@@ -88,6 +88,9 @@ function TS.Editor.BuildClassCatalog(player)
             end
         end
     end
+    if TS.Helix and TS.Helix.FillClassCatalog then
+        TS.Helix.FillClassCatalog(out)
+    end
     return out
 end
 

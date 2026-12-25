@@ -198,6 +198,83 @@ semantics.en.conditions.result_is = { name = "VJ: combat result", description = 
 semantics.ru.conditions.has_target = { name = "VJ: у игрока есть цель", description = "Проверяет наличие персональной цели или активного боя у игрока. Источник: %s." }
 semantics.en.conditions.has_target = { name = "VJ: player has a target", description = "Checks whether the player owns a dialogue target or has an active fight. Source: %s." }
 
+for id, entry in pairs({
+    ready = { "Персонаж выбран", "Проверяет, что игрок загрузил персонажа. Источник: %s." },
+    name_is = { "Имя персонажа совпадает", "Сравнивает полное имя текущего персонажа. Источник: %s." },
+    id_is = { "ID персонажа совпадает", "Сравнивает ID текущего персонажа в базе Helix. Источник: %s." },
+    faction_is = { "Фракция совпадает", "Проверяет фракцию персонажа по uniqueID или названию. Источник: %s." },
+    faction_is_not = { "Фракция не совпадает", "Проверяет, что персонаж не состоит в указанной фракции. Источник: %s." },
+    class_is = { "Класс совпадает", "Проверяет текущий класс персонажа по uniqueID или названию. Источник: %s." },
+    can_join_class = { "Может вступить в класс", "Проверяет фракцию, лимит мест и правила класса. Источник: %s." },
+    has_whitelist = { "Есть вайтлист фракции", "Проверяет, что игроку доступна указанная фракция. Источник: %s." },
+    has_flags = { "Есть флаги Helix", "Проверяет, что у персонажа есть все перечисленные флаги. Источник: %s." },
+    does_not_have_flags = { "Нет флагов Helix", "Проверяет, что у персонажа нет хотя бы одного из перечисленных флагов. Источник: %s." },
+    has_money = { "Достаточно денег", "Проверяет, что у персонажа не меньше указанной суммы. Источник: %s." },
+    has_item = { "Есть предмет", "Считает предмет в инвентаре персонажа и его сумках. Источник: %s." },
+    does_not_have_item = { "Нет предмета", "Проверяет, что предмета нет ни в инвентаре, ни в сумках. Источник: %s." },
+    has_space = { "Есть место для предмета", "Проверяет, что указанное количество поместится с учётом размера предмета. Источник: %s." },
+    attribute_at_least = { "Атрибут не меньше", "Проверяет значение атрибута персонажа вместе с временными бонусами. Источник: %s." },
+    memory_is_set = { "В памяти персонажа есть", "Проверяет метку, сохранённую именно для этого персонажа. Источник: %s." },
+    memory_is_not_set = { "В памяти персонажа нет", "Проверяет, что у этого персонажа нет указанной метки. Источник: %s." },
+    memory_equals = { "Память персонажа равна", "Сравнивает сохранённое значение метки с указанным. Источник: %s." },
+}) do
+    semantics.ru.conditions["helix." .. id] = { name = entry[1], description = entry[2] }
+end
+for id, entry in pairs({
+    give_money = { "Выдать деньги", "Начисляет персонажу указанную сумму. Источник: %s." },
+    take_money = { "Забрать деньги", "Списывает сумму. Если денег не хватает, ответ отклоняется. Источник: %s." },
+    give_item = { "Выдать предмет", "Кладёт предмет в инвентарь или сумки. Если места нет, не выдаёт ничего. Источник: %s." },
+    take_item = { "Забрать предмет", "Удаляет предмет из инвентаря и сумок. Экипированные экземпляры забирает последними. Источник: %s." },
+    set_faction = { "Сменить фракцию", "Переводит персонажа во фракцию. Без вайтлиста перевод отклоняется, если не включена его выдача. Источник: %s." },
+    set_class = { "Сменить класс", "Переводит персонажа в класс его фракции с учётом лимита и правил класса. Класс вернётся после перезахода. Источник: %s." },
+    give_flags = { "Выдать флаги Helix", "Добавляет персонажу перечисленные флаги доступа. Источник: %s." },
+    take_flags = { "Забрать флаги Helix", "Снимает с персонажа перечисленные флаги доступа. Источник: %s." },
+    add_attribute = { "Повысить атрибут", "Добавляет значение к атрибуту, не превышая его максимум. Источник: %s." },
+    notify = { "Показать уведомление", "Показывает игроку уведомление Helix. Поддерживает переменные. Источник: %s." },
+    set_memory = { "Запомнить для персонажа", "Сохраняет метку только для этого персонажа. Другие персонажи игрока её не видят. Источник: %s." },
+    clear_memory = { "Забыть для персонажа", "Удаляет метку, сохранённую для этого персонажа. Источник: %s." },
+}) do
+    semantics.ru.actions["helix." .. id] = { name = entry[1], description = entry[2] }
+end
+for id, entry in pairs({
+    ready = { "Character is selected", "Checks that the player has loaded a character. Source: %s." },
+    name_is = { "Character name matches", "Compares the current character's full name. Source: %s." },
+    id_is = { "Character ID matches", "Compares the current character's Helix database ID. Source: %s." },
+    faction_is = { "Faction matches", "Checks the character's faction by uniqueID or name. Source: %s." },
+    faction_is_not = { "Faction does not match", "Checks that the character is not in the specified faction. Source: %s." },
+    class_is = { "Class matches", "Checks the character's current class by uniqueID or name. Source: %s." },
+    can_join_class = { "Can join class", "Checks the faction, player limit, and rules of the class. Source: %s." },
+    has_whitelist = { "Has faction whitelist", "Checks that the player may use the specified faction. Source: %s." },
+    has_flags = { "Has Helix flags", "Checks that the character has every listed flag. Source: %s." },
+    does_not_have_flags = { "Does not have Helix flags", "Checks that the character lacks at least one listed flag. Source: %s." },
+    has_money = { "Has enough money", "Checks that the character has at least the specified amount. Source: %s." },
+    has_item = { "Has item", "Counts the item in the character's inventory and bags. Source: %s." },
+    does_not_have_item = { "Does not have item", "Checks that neither the inventory nor its bags contain the item. Source: %s." },
+    has_space = { "Has room for item", "Checks that the amount fits, taking the item size into account. Source: %s." },
+    attribute_at_least = { "Attribute is at least", "Checks the character's attribute value including temporary boosts. Source: %s." },
+    memory_is_set = { "Character memory is set", "Checks a mark stored for this particular character. Source: %s." },
+    memory_is_not_set = { "Character memory is not set", "Checks that this character does not have the mark. Source: %s." },
+    memory_equals = { "Character memory equals", "Compares the stored mark with the specified value. Source: %s." },
+}) do
+    semantics.en.conditions["helix." .. id] = { name = entry[1], description = entry[2] }
+end
+for id, entry in pairs({
+    give_money = { "Give money", "Credits the specified amount to the character. Source: %s." },
+    take_money = { "Take money", "Deducts the amount. The response is rejected when the character cannot afford it. Source: %s." },
+    give_item = { "Give item", "Puts the item into the inventory or bags. Gives nothing when it does not fit. Source: %s." },
+    take_item = { "Take item", "Removes the item from the inventory and bags. Equipped copies are taken last. Source: %s." },
+    set_faction = { "Set faction", "Transfers the character. Rejected without a whitelist unless granting it is enabled. Source: %s." },
+    set_class = { "Set class", "Moves the character to a class of its faction, respecting the class limit and rules. The class is restored after rejoining. Source: %s." },
+    give_flags = { "Give Helix flags", "Adds the listed access flags to the character. Source: %s." },
+    take_flags = { "Take Helix flags", "Removes the listed access flags from the character. Source: %s." },
+    add_attribute = { "Increase attribute", "Adds to the attribute without exceeding its maximum. Source: %s." },
+    notify = { "Show notification", "Shows a Helix notification to the player. Supports variables. Source: %s." },
+    set_memory = { "Set character memory", "Stores a mark for this character only. The player's other characters do not share it. Source: %s." },
+    clear_memory = { "Clear character memory", "Removes a mark stored for this character. Source: %s." },
+}) do
+    semantics.en.actions["helix." .. id] = { name = entry[1], description = entry[2] }
+end
+
 TS.Localization.ReferenceSemantics = semantics
 
 local function languageID()
@@ -220,9 +297,10 @@ function TS.Localization.ReferenceTextFor(id, kind, field)
     local language = languageID()
     local languageTable = semantics[language]
     local entries = languageTable[kind .. "s"] or {}
-    local entry = entries[localID]
+    local entry = entries[id] or entries[localID]
     if not entry and language ~= "en" then
-        entry = (semantics.en[kind .. "s"] or {})[localID]
+        local fallback = semantics.en[kind .. "s"] or {}
+        entry = fallback[id] or fallback[localID]
     end
     if not entry then return end
 

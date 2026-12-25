@@ -124,20 +124,21 @@ TS.Integrations.RegisterVariable("stormfox2.weather", {
 TS.Integrations.RegisterVariable("stormfox2.temperature", {
     integration = ID,
     resolve = function()
-        return temperature()
+        return math.Round(temperature(), 1)
     end,
 })
 
 TS.Integrations.RegisterVariable("stormfox2.time", {
     integration = ID,
     resolve = function()
-        return StormFox2.Time.Get()
+        local toString = StormFox2.Time.TimeToString
+        return isfunction(toString) and toString() or math.floor(StormFox2.Time.Get())
     end,
 })
 
 TS.Integrations.RegisterVariable("stormfox2.weather_percent", {
     integration = ID,
     resolve = function()
-        return StormFox2.Weather.GetPercent and StormFox2.Weather.GetPercent() or 0
+        return math.Round(StormFox2.Weather.GetPercent() or 0, 2)
     end,
 })

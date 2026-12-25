@@ -156,6 +156,10 @@ local function transactionKey(context, entries)
     local dialogue = document and TS.Utils.SafeID(document.id or "")
     local revision = document and document.meta and tonumber(document.meta.revision)
     local scope = isstring(context.action_scope) and context.action_scope or "unknown"
+    local characterScope = TS.Runtime.GetCharacterScope and TS.Runtime.GetCharacterScope(context.player)
+    if characterScope then
+        scope = scope .. "@" .. characterScope
+    end
     local encoded = canonicalEntries(entries)
     if not dialogue or not revision or not encoded then
         return nil

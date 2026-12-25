@@ -30,6 +30,11 @@ TS.Localization.Text = {
         search_no_results = "Ничего не найдено",
         class_picker_weapons = "Выбор класса оружия",
         class_picker_npcs = "Выбор класса NPC",
+        class_picker_helix_item = "Выбор предмета Helix",
+        class_picker_helix_faction = "Выбор фракции Helix",
+        class_picker_helix_class = "Выбор класса Helix",
+        class_picker_helix_attribute = "Выбор атрибута Helix",
+        class_picker_helix_empty = "В схеме Helix нет таких записей.",
         class_picker_classes = "Классы",
         class_picker_search = "Поиск по названию или классу...",
         class_picker_empty = "Нет доступных классов. Проверьте серверный список разрешённых классов.",
@@ -411,6 +416,8 @@ TS.Localization.Text = {
             key = "Ключ флага",
             class = "Класс оружия",
             npc_class = "Класс VJ NPC",
+            ["helix.class"] = "Класс",
+            ["helix.key"] = "Ключ памяти",
             team = "Команда",
             value = "Значение",
             chance = "Шанс",
@@ -433,6 +440,15 @@ TS.Localization.Text = {
             event = "имя события для интеграций",
             data = "необязательные данные",
             dialogue = "ID другого диалога",
+            ["helix.item"] = "uniqueID предмета, напр. water",
+            ["helix.faction"] = "uniqueID или название фракции",
+            ["helix.class"] = "uniqueID или название класса",
+            ["helix.attribute"] = "ID атрибута, напр. str",
+            ["helix.flags"] = "буквы флагов, напр. pet",
+            ["helix.whitelist"] = "true или false",
+            ["helix.key"] = "имя-метка, напр. met_boris",
+            ["helix.name"] = "полное имя персонажа",
+            ["helix.message"] = "текст, можно с {helix.name}",
         },
     },
     en = {
@@ -464,6 +480,11 @@ TS.Localization.Text = {
         search_no_results = "Nothing found",
         class_picker_weapons = "Choose weapon class",
         class_picker_npcs = "Choose NPC class",
+        class_picker_helix_item = "Choose Helix item",
+        class_picker_helix_faction = "Choose Helix faction",
+        class_picker_helix_class = "Choose Helix class",
+        class_picker_helix_attribute = "Choose Helix attribute",
+        class_picker_helix_empty = "The Helix schema has no such entries.",
         class_picker_classes = "Classes",
         class_picker_search = "Search by name or class...",
         class_picker_empty = "No available classes. Check the server's class allowlist.",
@@ -816,6 +837,8 @@ TS.Localization.Text = {
             key = "Flag key",
             class = "Weapon class",
             npc_class = "VJ NPC class",
+            ["helix.class"] = "Class",
+            ["helix.key"] = "Memory key",
             team = "Team",
             value = "Value",
             chance = "Chance",
@@ -838,6 +861,15 @@ TS.Localization.Text = {
             event = "event name for integrations",
             data = "optional data",
             dialogue = "another dialogue ID",
+            ["helix.item"] = "item uniqueID, e.g. water",
+            ["helix.faction"] = "faction uniqueID or name",
+            ["helix.class"] = "class uniqueID or name",
+            ["helix.attribute"] = "attribute ID, e.g. str",
+            ["helix.flags"] = "flag letters, e.g. pet",
+            ["helix.whitelist"] = "true or false",
+            ["helix.key"] = "a label name, e.g. met_boris",
+            ["helix.name"] = "full character name",
+            ["helix.message"] = "text, may contain {helix.name}",
         },
     },
 }
@@ -865,6 +897,10 @@ function TS.Localization.ReferenceParameter(key, fallback, integration)
     if integration == "vj" and key == "class" then
         return refLangTable("ref_params").npc_class
     end
+    local exact = integration and refLangTable("ref_params")[integration .. "." .. key]
+    if exact then
+        return exact
+    end
 
     local integrationLabel = integration
         and TS.Localization.IntegrationParameter
@@ -876,6 +912,7 @@ function TS.Localization.ReferenceParameter(key, fallback, integration)
         or key
 end
 
-function TS.Localization.ReferenceHint(key)
-    return refLangTable("ref_param_hints")[key]
+function TS.Localization.ReferenceHint(key, integration)
+    local hints = refLangTable("ref_param_hints")
+    return integration and hints[integration .. "." .. key] or hints[key]
 end

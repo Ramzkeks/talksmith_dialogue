@@ -195,10 +195,10 @@ function TS.Utils.Now()
     return os.time()
 end
 function TS.Utils.SafeCall(label, fn, ...)
-    local args = { ... }
+    local args, count = { ... }, select("#", ...)
     local a, b, c
     local ok, err = xpcall(function()
-        a, b, c = fn(unpack(args))
+        a, b, c = fn(unpack(args, 1, count))
     end, debug.traceback)
     if not ok then
         TS.Logging.Log(0, label .. ": " .. tostring(err))

@@ -134,6 +134,17 @@ TS.Examples.Catalog = {
         ),
     },
     {
+        id = "integration_helix_test",
+        file = "helix_test.json",
+        category = "integration",
+        integration = "helix",
+        title = localized("Helix", "Helix"),
+        description = localized(
+            "Персонаж, фракция, класс, флаги, деньги и разовая награда через память персонажа.",
+            "Character, faction, class, flags, money, and a one-time reward through character memory."
+        ),
+    },
+    {
         id = "integration_pointshop_test",
         file = "pointshop_test.json",
         category = "integration",

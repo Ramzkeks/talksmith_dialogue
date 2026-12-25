@@ -1,0 +1,255 @@
+{
+  "schema": 3,
+  "id": "integration_helix_test",
+  "meta": {
+    "title": "Тест интеграции: Helix",
+    "author": "",
+    "created": 0,
+    "modified": 0,
+    "revision": 0
+  },
+  "settings": {
+    "actor_name": "Регистратор Helix",
+    "actor_subtitle": "Проверка персонажа",
+    "actor_model": "models/mossman.mdl",
+    "interact_distance": 160,
+    "actor_scale": 1,
+    "actor_skin": 0,
+    "actor_bodygroups": {},
+    "name_offset": 82,
+    "idle_sequence": "",
+    "idle_sequences": [],
+    "theme": "default",
+    "use_limit": false,
+    "start_random": []
+  },
+  "start": "menu",
+  "nodes": {
+    "menu": {
+      "editor": {
+        "x": 120,
+        "y": 280,
+        "note": "Фракция citizen и предмет water — примеры. Выберите фракцию и предмет своей схемы в условиях и действиях."
+      },
+      "text": "Данные текущего персонажа Helix с сервера:\n\nИмя: {helix.name}\nФракция: {helix.faction} ({helix.faction_id})\nКласс: {helix.class}\nДеньги: {helix.money_text}\nФлаги: {helix.flags}\nПредметов water: {helix.item_count:water}\n\nНиже показаны только проверки, которые вернули true.",
+      "sound": "",
+      "gesture": "",
+      "actions": [],
+      "options": [
+        {
+          "text": "Персонаж загружен: {helix.name}.",
+          "next": "passed",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [
+            {
+              "id": "helix.ready",
+              "params": {}
+            }
+          ],
+          "actions": []
+        },
+        {
+          "text": "Мой персонаж состоит во фракции citizen.",
+          "next": "passed",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [
+            {
+              "id": "helix.faction_is",
+              "params": {
+                "faction": "citizen"
+              }
+            }
+          ],
+          "actions": []
+        },
+        {
+          "text": "У меня есть предмет water.",
+          "next": "passed",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [
+            {
+              "id": "helix.has_item",
+              "params": {
+                "item": "water",
+                "amount": 1
+              }
+            }
+          ],
+          "actions": []
+        },
+        {
+          "text": "Проверить деньги и память.",
+          "next": "memory",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [],
+          "actions": []
+        },
+        {
+          "text": "Завершить тест.",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [],
+          "actions": []
+        }
+      ]
+    },
+    "passed": {
+      "editor": {
+        "x": 720,
+        "y": 80
+      },
+      "text": "Проверка Helix пройдена.\n\nПерсонаж: {helix.name}\nДеньги: {helix.money_text}",
+      "sound": "",
+      "gesture": "",
+      "actions": [],
+      "options": [
+        {
+          "text": "Вернуться к проверкам.",
+          "next": "menu",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [],
+          "actions": []
+        }
+      ]
+    },
+    "memory": {
+      "editor": {
+        "x": 720,
+        "y": 380
+      },
+      "text": "Деньги: {helix.money_text}\n\nПамять персонажа хранится отдельно от обычных флагов: у другого вашего персонажа она своя.",
+      "sound": "",
+      "gesture": "",
+      "actions": [],
+      "options": [
+        {
+          "text": "Мы раньше не встречались.",
+          "next": "met",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [
+            {
+              "id": "helix.memory_is_not_set",
+              "params": {
+                "key": "example_met"
+              }
+            }
+          ],
+          "actions": [
+            {
+              "id": "helix.set_memory",
+              "params": {
+                "key": "example_met",
+                "value": true
+              }
+            },
+            {
+              "id": "helix.give_money",
+              "params": {
+                "amount": 50
+              }
+            },
+            {
+              "id": "helix.notify",
+              "params": {
+                "message": "{helix.name}, вы получили 50."
+              }
+            }
+          ]
+        },
+        {
+          "text": "Мы уже знакомы.",
+          "next": "memory",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [
+            {
+              "id": "helix.memory_is_set",
+              "params": {
+                "key": "example_met"
+              }
+            }
+          ],
+          "actions": []
+        },
+        {
+          "text": "Заплатить 10.",
+          "next": "memory",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [
+            {
+              "id": "helix.has_money",
+              "params": {
+                "amount": 10
+              }
+            }
+          ],
+          "actions": [
+            {
+              "id": "helix.take_money",
+              "params": {
+                "amount": 10
+              }
+            }
+          ]
+        },
+        {
+          "text": "Забыть о нашей встрече.",
+          "next": "memory",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [
+            {
+              "id": "helix.memory_is_set",
+              "params": {
+                "key": "example_met"
+              }
+            }
+          ],
+          "actions": [
+            {
+              "id": "helix.clear_memory",
+              "params": {
+                "key": "example_met"
+              }
+            }
+          ]
+        },
+        {
+          "text": "Вернуться к проверкам.",
+          "next": "menu",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [],
+          "actions": []
+        }
+      ]
+    },
+    "met": {
+      "editor": {
+        "x": 1320,
+        "y": 380
+      },
+      "text": "Приятно познакомиться, {helix.name}. Держите 50 за знакомство. Другой ваш персонаж получит свою награду отдельно.",
+      "sound": "",
+      "gesture": "",
+      "actions": [],
+      "options": [
+        {
+          "text": "Вернуться к проверкам.",
+          "next": "memory",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [],
+          "actions": []
+        }
+      ]
+    }
+  }
+}

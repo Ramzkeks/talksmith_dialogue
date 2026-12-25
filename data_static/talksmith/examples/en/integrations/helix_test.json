@@ -1,0 +1,255 @@
+{
+  "schema": 3,
+  "id": "integration_helix_test",
+  "meta": {
+    "title": "Integration test: Helix",
+    "author": "",
+    "created": 0,
+    "modified": 0,
+    "revision": 0
+  },
+  "settings": {
+    "actor_name": "Helix Registrar",
+    "actor_subtitle": "Character diagnostics",
+    "actor_model": "models/mossman.mdl",
+    "interact_distance": 160,
+    "actor_scale": 1,
+    "actor_skin": 0,
+    "actor_bodygroups": {},
+    "name_offset": 82,
+    "idle_sequence": "",
+    "idle_sequences": [],
+    "theme": "default",
+    "use_limit": false,
+    "start_random": []
+  },
+  "start": "menu",
+  "nodes": {
+    "menu": {
+      "editor": {
+        "x": 120,
+        "y": 280,
+        "note": "The citizen faction and the water item are examples. Choose a faction and an item from your schema in the conditions and actions."
+      },
+      "text": "Server-side data for the current Helix character:\n\nName: {helix.name}\nFaction: {helix.faction} ({helix.faction_id})\nClass: {helix.class}\nMoney: {helix.money_text}\nFlags: {helix.flags}\nWater items: {helix.item_count:water}\n\nOnly checks that returned true are displayed below.",
+      "sound": "",
+      "gesture": "",
+      "actions": [],
+      "options": [
+        {
+          "text": "A character is loaded: {helix.name}.",
+          "next": "passed",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [
+            {
+              "id": "helix.ready",
+              "params": {}
+            }
+          ],
+          "actions": []
+        },
+        {
+          "text": "My character belongs to the citizen faction.",
+          "next": "passed",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [
+            {
+              "id": "helix.faction_is",
+              "params": {
+                "faction": "citizen"
+              }
+            }
+          ],
+          "actions": []
+        },
+        {
+          "text": "I have a water item.",
+          "next": "passed",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [
+            {
+              "id": "helix.has_item",
+              "params": {
+                "item": "water",
+                "amount": 1
+              }
+            }
+          ],
+          "actions": []
+        },
+        {
+          "text": "Check money and memory.",
+          "next": "memory",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [],
+          "actions": []
+        },
+        {
+          "text": "Finish the test.",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [],
+          "actions": []
+        }
+      ]
+    },
+    "passed": {
+      "editor": {
+        "x": 720,
+        "y": 80
+      },
+      "text": "The Helix check passed successfully.\n\nCharacter: {helix.name}\nMoney: {helix.money_text}",
+      "sound": "",
+      "gesture": "",
+      "actions": [],
+      "options": [
+        {
+          "text": "Return to the other checks.",
+          "next": "menu",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [],
+          "actions": []
+        }
+      ]
+    },
+    "memory": {
+      "editor": {
+        "x": 720,
+        "y": 380
+      },
+      "text": "Money: {helix.money_text}\n\nCharacter memory is separate from regular flags: your other characters have their own.",
+      "sound": "",
+      "gesture": "",
+      "actions": [],
+      "options": [
+        {
+          "text": "We have not met before.",
+          "next": "met",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [
+            {
+              "id": "helix.memory_is_not_set",
+              "params": {
+                "key": "example_met"
+              }
+            }
+          ],
+          "actions": [
+            {
+              "id": "helix.set_memory",
+              "params": {
+                "key": "example_met",
+                "value": true
+              }
+            },
+            {
+              "id": "helix.give_money",
+              "params": {
+                "amount": 50
+              }
+            },
+            {
+              "id": "helix.notify",
+              "params": {
+                "message": "{helix.name}, you received 50."
+              }
+            }
+          ]
+        },
+        {
+          "text": "We have already met.",
+          "next": "memory",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [
+            {
+              "id": "helix.memory_is_set",
+              "params": {
+                "key": "example_met"
+              }
+            }
+          ],
+          "actions": []
+        },
+        {
+          "text": "Pay 10.",
+          "next": "memory",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [
+            {
+              "id": "helix.has_money",
+              "params": {
+                "amount": 10
+              }
+            }
+          ],
+          "actions": [
+            {
+              "id": "helix.take_money",
+              "params": {
+                "amount": 10
+              }
+            }
+          ]
+        },
+        {
+          "text": "Forget that we met.",
+          "next": "memory",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [
+            {
+              "id": "helix.memory_is_set",
+              "params": {
+                "key": "example_met"
+              }
+            }
+          ],
+          "actions": [
+            {
+              "id": "helix.clear_memory",
+              "params": {
+                "key": "example_met"
+              }
+            }
+          ]
+        },
+        {
+          "text": "Return to the other checks.",
+          "next": "menu",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [],
+          "actions": []
+        }
+      ]
+    },
+    "met": {
+      "editor": {
+        "x": 1320,
+        "y": 380
+      },
+      "text": "Nice to meet you, {helix.name}. Here is 50 for the introduction. Your other characters will get their own reward.",
+      "sound": "",
+      "gesture": "",
+      "actions": [],
+      "options": [
+        {
+          "text": "Return to the other checks.",
+          "next": "memory",
+          "next_random": [],
+          "gesture": "",
+          "conditions": [],
+          "actions": []
+        }
+      ]
+    }
+  }
+}
