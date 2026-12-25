@@ -3,7 +3,7 @@
 
 **English** | [Русский](README.ru.md)
 
-**[Documentation](https://ramzkeks.github.io/talksmith-docs/)**
+**[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3768684499)** · **[Documentation](https://ramzkeks.github.io/talksmith-docs/)**
 
 ### Advanced NPC dialogue system for Garry's Mod
 
@@ -369,7 +369,7 @@ Approach the Actor and press `E`.
 
 ### Workshop installation
 
-1. Add Talksmith Dialogue to the server collection.
+1. Subscribe to [Talksmith Dialogue on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3768684499) and add it to the server collection.
 2. Make sure the addon is downloaded by the server and clients.
 3. Restart the server.
 4. Open Studio from **Spawnmenu → Utilities → Talksmith Dialogue → Talksmith Dialogue Studio**, with `!talksmith_menu` in chat, or with `talksmith_menu` in the client console.

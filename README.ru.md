@@ -2,7 +2,7 @@
 
 [English](README.md) | **Русский**
 
-**[Документация](https://ramzkeks.github.io/talksmith-docs/)**
+**[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3768684499)** · **[Документация](https://ramzkeks.github.io/talksmith-docs/)**
 
 
 ### Продвинутая система NPC-диалогов для Garry's Mod
@@ -369,7 +369,7 @@ VJ Base — необязательная интеграция, выключен�
 
 ### Через Workshop
 
-1. Добавьте Talksmith Dialogue в коллекцию сервера.
+1. Подпишитесь на [Talksmith Dialogue в Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3768684499) и добавьте его в коллекцию сервера.
 2. Убедитесь, что аддон загружается сервером и клиентами.
 3. Перезапустите сервер.
 4. Откройте Studio через **Spawnmenu → Утилиты → Talksmith Dialogue → Talksmith Dialogue Studio**, командой `!talksmith_menu` в чате или `talksmith_menu` в клиентской консоли.
