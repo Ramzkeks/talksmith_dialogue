@@ -52,6 +52,34 @@ TS.Integrations.RegisterCondition(ID, "is_night", {
     end,
 })
 
+local function clock(text)
+    local hours, minutes = string.match(string.Trim(tostring(text or "")), "^(%d%d?):(%d%d)$")
+    hours, minutes = tonumber(hours), tonumber(minutes)
+    if not hours or hours > 23 or minutes > 59 then
+        return nil
+    end
+    return hours * 60 + minutes
+end
+
+TS.Integrations.RegisterCondition(ID, "time_between", {
+    name = "StormFox 2: time is between",
+    params = {
+        from = { type = "string", required = true, max = 5 },
+        to = { type = "string", required = true, max = 5 },
+    },
+    run = function(_, params)
+        local from, to = clock(params.from), clock(params.to)
+        if not from or not to then
+            return false
+        end
+        local now = StormFox2.Time.Get() % 1440
+        if from > to then
+            return now >= from or now < to
+        end
+        return now >= from and now < to
+    end,
+})
+
 TS.Integrations.RegisterCondition(ID, "is_raining", {
     name = "StormFox 2: is raining",
     params = {},
