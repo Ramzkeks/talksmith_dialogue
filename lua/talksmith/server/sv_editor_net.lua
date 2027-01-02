@@ -120,6 +120,7 @@ local function catalog(player)
                 safe = d.safe == true,
                 dangerous = d.dangerous == true,
                 vj_scene_action = d.vj_scene_action == true,
+                excludes = istable(d.excludes) and d.excludes or nil,
                 permission = d.permission,
                 available = isAvailable(d),
             }

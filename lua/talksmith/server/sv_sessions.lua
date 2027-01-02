@@ -55,6 +55,19 @@ local function notify(player, code)
     net.Send(player)
 end
 
+local function authorNotice(player, code, dialogue, node, detail)
+    if not IsValid(player) or not TS.Permissions.CanUseEditor(player) then
+        return
+    end
+    net.Start("ts_notice")
+    net.WriteString("author")
+    net.WriteString(code)
+    net.WriteString(tostring(dialogue or ""))
+    net.WriteString(tostring(node or ""))
+    net.WriteString(TS.Utils.ClampString(tostring(detail or ""), 256))
+    net.Send(player)
+end
+
 local function hasLineOfSight(player, actor)
     if TS.Config.require_line_of_sight ~= true or not isfunction(util.TraceLine) then
         return true
@@ -225,14 +238,14 @@ local function prepareActions(context, entries)
     for _, preparedEntry in ipairs(prepared) do
         local definition = preparedEntry.definition
         if isfunction(definition.preflight) then
-            local called, result = TS.Utils.SafeCall(
+            local called, result, why = TS.Utils.SafeCall(
                 "action preflight " .. preparedEntry.entry.id,
                 definition.preflight,
                 context,
                 preparedEntry.params
             )
             if not called or not actionResultOK(result) then
-                return nil, "action_preflight"
+                return nil, "action_preflight", preparedEntry.entry.id, isstring(why) and why or nil
             end
         end
     end
@@ -274,14 +287,24 @@ local function executeActions(context, entries, done)
         completed = true
         done(ok)
     end
-    local prepared, prepareError = prepareActions(context, entries)
+    local function report(actionID, why)
+        local detail = isstring(actionID) and actionID or ""
+        if isstring(why) and why ~= "" then
+            detail = detail ~= "" and detail .. ": " .. why or why
+        end
+        authorNotice(context.player, "action_failed", context.dialogue_id, context.node_id, detail)
+    end
+    local prepared, prepareError, rejectedID, rejectedWhy = prepareActions(context, entries)
     if not prepared then
-        TS.Logging.Log(0, "Rejected action sequence: " .. tostring(prepareError))
+        TS.Logging.Log(0, "Rejected action sequence: " .. tostring(prepareError)
+            .. (rejectedID and " (" .. rejectedID .. (rejectedWhy and ": " .. rejectedWhy or "") .. ")" or ""))
+        report(rejectedID, rejectedWhy or not rejectedID and prepareError)
         return finish(false)
     end
     local transaction, journalError = TS.Runtime.ActionJournal.Begin(context, entries)
     if not transaction then
         TS.Logging.Log(0, "Rejected action sequence: " .. tostring(journalError))
+        report(nil, journalError)
         return finish(false)
     end
     if transaction.complete then
@@ -315,12 +338,14 @@ local function executeActions(context, entries, done)
         local succeeded, result = TS.Utils.SafeCall("action " .. entry.id, definition.run, context, preparedEntry.params)
         if not succeeded or not actionResultOK(result) then
             TS.Runtime.ActionJournal.Mark(transaction, index, "failed")
+            report(entry.id)
             return finish(false)
         end
         if isPromise(result) then
             return waitForPromise(context, result, function(ok)
                 if not ok then
                     TS.Runtime.ActionJournal.Mark(transaction, index, "failed")
+                    report(entry.id)
                     return finish(false)
                 end
                 if not TS.Runtime.ActionJournal.Mark(transaction, index, "done") then
@@ -343,6 +368,7 @@ local function sendNodePayload(player, session, node, context)
     local options = {}
     session.visible = {}
     session.autoAdvance = #node.options == 0
+    session.answersHidden = false
 
     for _, option in ipairs(node.options) do
         local conditionCache = {}
@@ -353,8 +379,13 @@ local function sendNodePayload(player, session, node, context)
     end
 
     if #options == 0 and not session.autoAdvance then
-        TS.Runtime.Stop(player, "no_options")
-        return false
+        authorNotice(player, "answers_hidden", session.doc.id, session.node)
+        if not isstring(node.text) or string.Trim(node.text) == "" then
+            TS.Runtime.Stop(player, "no_options")
+            return false
+        end
+        session.autoAdvance = true
+        session.answersHidden = true
     end
 
     session.token = newToken(player, session)
@@ -549,6 +580,7 @@ function TS.Runtime.SelectOption(player, token, index)
         if index ~= 0 then return end
         session.autoAdvance = false
         session.token = ""
+        if session.answersHidden then return TS.Runtime.Stop(player, "no_options") end
         local nextNode = session.doc.nodes[session.node].auto_next
         if not nextNode then return TS.Runtime.Stop(player, "completed") end
         session.lastActivity = CurTime()

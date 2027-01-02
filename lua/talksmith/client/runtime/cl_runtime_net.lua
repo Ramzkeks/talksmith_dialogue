@@ -30,6 +30,13 @@ net.Receive("ts_notice", function()
     if code == "busy" then
         TS.Runtime.Notify(TS.L("actor_busy_notice"), NOTIFY_ERROR, 3)
         surface.PlaySound("buttons/button10.wav")
+    elseif code == "author" then
+        local kind, dialogue, node, detail = net.ReadString(), net.ReadString(), net.ReadString(), net.ReadString()
+        local text = TS.L("author_notice_" .. kind, dialogue, node)
+        if detail ~= "" then
+            text = text .. " (" .. detail .. ")"
+        end
+        chat.AddText(Color(255, 190, 90), "[Talksmith] ", color_white, text)
     end
 end)
 hook.Add("OnScreenSizeChanged", "Talksmith.Rescale", function()

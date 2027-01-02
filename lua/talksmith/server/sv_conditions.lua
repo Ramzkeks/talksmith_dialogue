@@ -66,6 +66,14 @@ registerCondition("core.random_chance", "Random chance", {
 end)
 TS.Conditions.Registry["core.random_chance"].cache_result = true
 
+local function excludeEachOther(first, second)
+    TS.Conditions.Registry[first].excludes = { second }
+    TS.Conditions.Registry[second].excludes = { first }
+end
+excludeEachOther("core.flag_is_set", "core.flag_is_not_set")
+excludeEachOther("core.has_weapon", "core.does_not_have_weapon")
+excludeEachOther("core.team_is", "core.team_is_not")
+
 registerCondition("core.is_admin", "Is admin", {}, function(context)
     return context.player:IsAdmin()
 end)

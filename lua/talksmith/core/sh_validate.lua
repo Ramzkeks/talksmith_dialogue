@@ -44,6 +44,47 @@ local function validEditorColor(color)
     return true
 end
 
+local function sameParams(first, second)
+    first, second = istable(first) and first or {}, istable(second) and second or {}
+    for key, value in pairs(first) do
+        if second[key] ~= value then
+            return false
+        end
+    end
+    for key, value in pairs(second) do
+        if first[key] ~= value then
+            return false
+        end
+    end
+    return true
+end
+
+local function checkContradictions(out, path, list)
+    local maximum = math.Clamp(math.floor(tonumber(TS.Config.max_condition_entries) or 32), 1, 64)
+    for index = 1, math.min(istable(list) and #list or 0, maximum) do
+        local entry = list[index]
+        local definition = istable(entry) and isstring(entry.id) and TS.Conditions.Get(entry.id)
+        for other = index + 1, math.min(#list, maximum) do
+            local second = list[other]
+            if
+                definition
+                and istable(definition.excludes)
+                and istable(second)
+                and TS.Utils.InList(definition.excludes, second.id)
+                and sameParams(entry.params, second.params)
+            then
+                local opposite = TS.Conditions.Get(second.id)
+                issue(out, "warning", path, TS.L(
+                    "conditions_contradict",
+                    TS.Localization.ReferenceName(entry.id, definition.name),
+                    TS.Localization.ReferenceName(second.id, opposite and opposite.name)
+                ))
+                return
+            end
+        end
+    end
+end
+
 local function checkRefs(out, path, list, lookup, kind)
     if list ~= nil and not istable(list) then
         issue(out, "error", path, "Invalid " .. kind .. " list")
@@ -477,6 +518,7 @@ function TS.Validation.ValidateDialogue(doc)
                     end
                     checkRefs(out, optionPath .. ".actions", option.actions, TS.Actions.Get, "action")
                     checkRefs(out, optionPath .. ".conditions", option.conditions, TS.Conditions.Get, "condition")
+                    checkContradictions(out, optionPath .. ".conditions", option.conditions)
                 end
             end
         end
@@ -504,6 +546,7 @@ function TS.Validation.ValidateDialogue(doc)
                         issue(out, "error", rulePath .. ".conditions", "Start rule requires 1–" .. conditionLimit .. " conditions")
                     else
                         checkRefs(out, rulePath .. ".conditions", rule.conditions, TS.Conditions.Get, "condition")
+                        checkContradictions(out, rulePath .. ".conditions", rule.conditions)
                     end
                 end
             end
